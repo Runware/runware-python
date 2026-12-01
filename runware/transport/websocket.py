@@ -34,6 +34,7 @@ from ..logger import Logger
 from ..types.sdk import LoosePayload, SDKConfig
 from ..types.transport import WireFrame
 from ..user_agent import user_agent
+from .resend import ASYNC_RESEND_MIN_AGE_SECONDS, can_resend, may_still_run_note
 
 WsResponse = WireFrame
 ResponseCallback = Callable[[WsResponse], None]
@@ -42,12 +43,6 @@ _HEARTBEAT_INTERVAL_SECONDS = 30.0
 _HEARTBEAT_INACTIVITY_THRESHOLD_MS = 100_000
 _RECONNECT_BACKOFF_CAP_MS = 30_000
 _RECONNECT_JITTER_MAX_MS = 1_000
-_ASYNC_RESEND_MIN_AGE_SECONDS = 1.0
-_READ_ONLY_TASK_TYPES = frozenset({"getResponse", "getTaskDetails", "modelSearch", "accountManagement"})
-
-
-def _can_resend(task: LoosePayload) -> bool:
-    return task.get("taskType") in _READ_ONLY_TASK_TYPES or task.get("deliveryMethod") == "async"
 
 
 @dataclass
@@ -114,16 +109,34 @@ class WebSocketTransport:
             return
         await self.connect()
 
+    def _fail_tasks(self, code: str, message: str) -> None:
+        """
+        Fail every subscriber. A task still held never left, so it did not
+        run. One that was sent, or is being polled after its ACK (its taskUUID
+        then carries a getResponse), may be running.
+        """
+        for task_uuid, cb in list(self._task_callbacks.items()):
+            request = self._in_flight.get(task_uuid)
+            if request is not None and not request.sent:
+                self._safe_call(cb, {"error": [{"code": code, "message": message, "taskUUID": task_uuid}]})
+                continue
+            polled = request is None or request.task.get("taskType") == "getResponse"
+            task: LoosePayload = (
+                {"taskUUID": task_uuid, "deliveryMethod": "async"} if polled or request is None else request.task
+            )
+            self._safe_call(cb, {"error": [{
+                "code": code,
+                "message": f"{message}. {may_still_run_note([task])}",
+                "taskUUID": task_uuid,
+                "retryable": False,
+            }]})
+        self._task_callbacks.clear()
+        self._in_flight.clear()
+
     async def disconnect(self) -> None:
         """Close the socket and stop reconnect attempts."""
         self._should_reconnect = False
-        for cb in list(self._task_callbacks.values()):
-            try:
-                cb({"error": [{"code": "disconnected", "message": "Client disconnected"}]})
-            except Exception as exc:
-                self._log.error(f"task callback raised during disconnect: {exc}")
-        self._task_callbacks.clear()
-        self._in_flight.clear()
+        self._fail_tasks("disconnected", "Client disconnected")
         await self._teardown_socket(close_socket=True)
 
     async def send_request(
@@ -194,7 +207,7 @@ class WebSocketTransport:
     async def _send_in_flight(self) -> None:
         pending: list[LoosePayload] = []
         for task_uuid, request in list(self._in_flight.items()):
-            if request.sent and not _can_resend(request.task):
+            if request.sent and not can_resend(request.task):
                 del self._in_flight[task_uuid]
                 cb = self._task_callbacks.get(task_uuid)
                 if cb is not None:
@@ -202,21 +215,22 @@ class WebSocketTransport:
                         "code": "connectionLost",
                         "message": (
                             "Connection lost before the response arrived. "
-                            "The request may have been processed."
+                            + may_still_run_note([request.task])
                         ),
                         "taskUUID": task_uuid,
+                        "retryable": False,
                     }]})
                 continue
             age = time.monotonic() - request.sent_at
             if (
                 request.sent
                 and request.task.get("deliveryMethod") == "async"
-                and age < _ASYNC_RESEND_MIN_AGE_SECONDS
+                and age < ASYNC_RESEND_MIN_AGE_SECONDS
             ):
                 if not request.resend_scheduled:
                     request.resend_scheduled = True
                     self._spawn_background(
-                        self._resend_later(task_uuid, _ASYNC_RESEND_MIN_AGE_SECONDS - age),
+                        self._resend_later(task_uuid, ASYNC_RESEND_MIN_AGE_SECONDS - age),
                     )
                 continue
             if request.sent:
@@ -541,16 +555,10 @@ class WebSocketTransport:
                 if self._reconnect_attempt > self._config.max_reconnect_attempts:
                     attempts = self._reconnect_attempt - 1
                     self._log.error(f"Reconnection failed after {attempts} attempts, giving up")
-                    error = create_runware_error(
+                    self._fail_tasks(
                         "reconnectionFailed",
                         f"Permanently disconnected after {attempts} reconnection attempts",
                     )
-                    for cb in list(self._task_callbacks.values()):
-                        self._safe_call(
-                            cb, {"error": [{"code": "reconnectionFailed", "message": str(error)}]},
-                        )
-                    self._task_callbacks.clear()
-                    self._in_flight.clear()
                     return
 
                 # Exponential backoff with jitter. Jitter is applied AFTER the
@@ -583,12 +591,7 @@ class WebSocketTransport:
                         self._log.error(f"Reconnect failed: {exc}")
                         if self._key_rejected:
                             self._log.error("The server rejected the API key on reconnect, giving up")
-                            for cb in list(self._task_callbacks.values()):
-                                self._safe_call(
-                                    cb, {"error": [{"code": "authFailed", "message": str(exc)}]},
-                                )
-                            self._task_callbacks.clear()
-                            self._in_flight.clear()
+                            self._fail_tasks("authFailed", str(exc))
                             return
                         continue
                 self._log.connection(

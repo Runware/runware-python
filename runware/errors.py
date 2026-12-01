@@ -415,7 +415,7 @@ def parse_api_error(
         else:
             first = obj
 
-    return create_runware_error(
+    error = create_runware_error(
         _str_or_default(first.get("code"), "unknown"),
         _str_or_default(first.get("message"), "An unknown API error occurred"),
         parameter=_normalize_parameter(first.get("parameter")),
@@ -423,6 +423,10 @@ def parse_api_error(
         task_uuid=_str_or_none(first.get("taskUUID")),
         model=_str_or_none(first.get("model")) or model,
     )
+    # Set by the SDK's own frames for a task that may have run, never by the API.
+    if first.get("retryable") is False:
+        error.retryable = False
+    return error
 
 
 def _str_or_none(value: object) -> str | None:

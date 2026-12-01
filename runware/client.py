@@ -13,10 +13,11 @@ import aiohttp
 from .config import create_config
 from .constants import SCHEMAS_BASE_URL
 from .content import ContentClient
-from .errors import create_runware_error, parse_api_error
+from .errors import RunwareError, create_runware_error, parse_api_error
 from .registry import Registry, RegistryData, create_registry
 from .serverless import ServerlessApi
 from .stream import TextStream, create_text_stream
+from .transport.resend import can_resend, mark_may_still_run
 from .transport.rest import RestTransport
 from .transport.websocket import WebSocketTransport
 from .types.sdk import LoosePayload, RunOptions, SDKConfig, StreamOptions
@@ -24,20 +25,25 @@ from .types.serverless import GetTaskOptions, InvokeOptions, ServerlessTask
 from .types.task_map import (
     AccountManagementParams,
     AccountManagementResult,
+    AudioInferenceModelParams,
     AudioInferenceParams,
     AudioInferenceResult,
     CaptionImageParams,
+    CaptionModelParams,
     CaptionParams,
     CaptionResult,
     CaptionVideoParams,
+    ControlNetPreprocessModelParams,
     ControlnetPreprocessParams,
     ControlNetPreprocessResult,
     GetResponseParams,
     GetResponseResult,
     GetTaskDetailsParams,
     GetTaskDetailsResult,
+    ImageInferenceModelParams,
     ImageInferenceParams,
     ImageInferenceResult,
+    ImageMaskingModelParams,
     ImageMaskingResult,
     ImageUploadParams,
     ImageUploadResult,
@@ -48,9 +54,11 @@ from .types.task_map import (
     ModelSearchResult,
     ModelUploadParams,
     ModelUploadResult,
+    PromptEnhanceModelParams,
     PromptEnhanceParams,
     PromptEnhanceResult,
     RemoveBackgroundImageParams,
+    RemoveBackgroundModelParams,
     RemoveBackgroundParams,
     RemoveBackgroundResult,
     RemoveBackgroundVideoParams,
@@ -66,18 +74,26 @@ from .types.task_map import (
     RoutedUpscaleParams,
     RoutedVectorizeParams,
     RoutedVideoInferenceParams,
+    TextInferenceModelParams,
     TextInferenceParams,
     TextInferenceResult,
+    ThreeDInferenceModelParams,
     ThreeDInferenceParams,
     ThreeDInferenceResult,
+    ToolsModelParams,
+    ToolsResult,
+    TrainingModelParams,
     TrainingParams,
     TrainingResult,
     UpscaleImageParams,
+    UpscaleModelParams,
     UpscaleParams,
     UpscaleResult,
     UpscaleVideoParams,
+    VectorizeModelParams,
     VectorizeParams,
     VectorizeResult,
+    VideoInferenceModelParams,
     VideoInferenceParams,
     VideoInferenceResult,
 )
@@ -193,38 +209,49 @@ class Runware:
     # ----------------------------------------------------------- run / stream
 
     # ---- Overloads narrow the return type when params is annotated with one
-    # of the canonical TypedDicts. Untyped dicts fall through to the last
-    # overload and get the loose `list[LoosePayload]` return.
+    # of the generated TypedDicts: a model's, an architecture's, a modality's
+    # or an operation's.
+
+    # A dict literal stays loose, as the docs write it: a narrowed result
+    # would make `results[0]["imageURL"]` a type error, since the key is not
+    # required. A TypedDict never matches `dict[str, Any]`, so annotated
+    # params go on to the overloads below.
+    @overload
+    async def run(
+        self,
+        params: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+        options: RunOptions | None = None,
+    ) -> list[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
 
     # Modalities (5)
     @overload
     async def run(
         self,
-        params: ImageInferenceParams | RoutedImageInferenceParams,
+        params: ImageInferenceParams | RoutedImageInferenceParams | ImageInferenceModelParams,
         options: RunOptions | None = None,
     ) -> list[ImageInferenceResult]: ...
     @overload
     async def run(
         self,
-        params: VideoInferenceParams | RoutedVideoInferenceParams,
+        params: VideoInferenceParams | RoutedVideoInferenceParams | VideoInferenceModelParams,
         options: RunOptions | None = None,
     ) -> list[VideoInferenceResult]: ...
     @overload
     async def run(
         self,
-        params: AudioInferenceParams | RoutedAudioInferenceParams,
+        params: AudioInferenceParams | RoutedAudioInferenceParams | AudioInferenceModelParams,
         options: RunOptions | None = None,
     ) -> list[AudioInferenceResult]: ...
     @overload
     async def run(
         self,
-        params: TextInferenceParams | RoutedTextInferenceParams,
+        params: TextInferenceParams | RoutedTextInferenceParams | TextInferenceModelParams,
         options: RunOptions | None = None,
     ) -> list[TextInferenceResult]: ...
     @overload
     async def run(
         self,
-        params: ThreeDInferenceParams | RoutedThreeDInferenceParams,
+        params: ThreeDInferenceParams | RoutedThreeDInferenceParams | ThreeDInferenceModelParams,
         options: RunOptions | None = None,
     ) -> list[ThreeDInferenceResult]: ...
 
@@ -237,6 +264,7 @@ class Runware:
             | CaptionImageParams
             | CaptionVideoParams
             | RoutedCaptionParams
+            | CaptionModelParams
         ),
         options: RunOptions | None = None,
     ) -> list[CaptionResult]: ...
@@ -248,6 +276,7 @@ class Runware:
             | UpscaleImageParams
             | UpscaleVideoParams
             | RoutedUpscaleParams
+            | UpscaleModelParams
         ),
         options: RunOptions | None = None,
     ) -> list[UpscaleResult]: ...
@@ -259,45 +288,42 @@ class Runware:
             | RemoveBackgroundImageParams
             | RemoveBackgroundVideoParams
             | RoutedRemoveBackgroundParams
+            | RemoveBackgroundModelParams
         ),
         options: RunOptions | None = None,
     ) -> list[RemoveBackgroundResult]: ...
     @overload
     async def run(
         self,
-        params: MaskingParams | RoutedImageMaskingParams,
+        params: MaskingParams | RoutedImageMaskingParams | ImageMaskingModelParams,
         options: RunOptions | None = None,
     ) -> list[ImageMaskingResult]: ...
     @overload
     async def run(
         self,
-        params: ControlnetPreprocessParams | RoutedControlNetPreprocessParams,
+        params: ControlnetPreprocessParams | RoutedControlNetPreprocessParams | ControlNetPreprocessModelParams,
         options: RunOptions | None = None,
     ) -> list[ControlNetPreprocessResult]: ...
     @overload
     async def run(
         self,
-        params: PromptEnhanceParams | RoutedPromptEnhanceParams,
+        params: PromptEnhanceParams | RoutedPromptEnhanceParams | PromptEnhanceModelParams,
         options: RunOptions | None = None,
     ) -> list[PromptEnhanceResult]: ...
     @overload
     async def run(
         self,
-        params: VectorizeParams | RoutedVectorizeParams,
+        params: VectorizeParams | RoutedVectorizeParams | VectorizeModelParams,
         options: RunOptions | None = None,
     ) -> list[VectorizeResult]: ...
     @overload
     async def run(
-        self, params: TrainingParams, options: RunOptions | None = None,
+        self, params: TrainingParams | TrainingModelParams, options: RunOptions | None = None,
     ) -> list[TrainingResult]: ...
-
-    # Fallback for untyped dicts.
     @overload
     async def run(
-        self,
-        params: dict[str, Any],  # pyright: ignore[reportExplicitAny]
-        options: RunOptions | None = None,
-    ) -> list[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
+        self, params: ToolsModelParams, options: RunOptions | None = None,
+    ) -> list[ToolsResult]: ...
 
     async def run(  # pyright: ignore[reportInconsistentOverload]
         self,
@@ -709,12 +735,16 @@ class Runware:
                 raise create_runware_error("aborted", "Request aborted during polling")
             elapsed = time.monotonic() - start
             if elapsed >= poll_timeout_seconds:
-                raise create_runware_error(
-                    "timeout",
-                    (
-                        f"Polling for task {task_uuid} (taskType={task_type}) "
-                        f"timed out after {elapsed:.0f}s"
+                raise mark_may_still_run(
+                    create_runware_error(
+                        "timeout",
+                        (
+                            f"Polling for task {task_uuid} (taskType={task_type}) "
+                            f"timed out after {elapsed:.0f}s"
+                        ),
                     ),
+                    [{"taskType": task_type, "taskUUID": task_uuid}],
+                    "getResponse",
                 )
 
             await _interruptible_sleep(delay, cancel_event)
@@ -731,10 +761,18 @@ class Runware:
                 max(poll_timeout_seconds - (time.monotonic() - start), 0) * 1000,
             )
             inner_timeout = min(remaining_ms, self._config.timeout) or None
-            poll_response = await self._rest_transport.send_request(
-                poll_payload,
-                RequestOptions(timeout=inner_timeout, cancel_event=cancel_event),
-            )
+            try:
+                poll_response = await self._rest_transport.send_request(
+                    poll_payload,
+                    RequestOptions(timeout=inner_timeout, cancel_event=cancel_event),
+                )
+            except RunwareError as error:
+                # The poll failed, not the task, which may be running.
+                if error.code != "aborted":
+                    _ = mark_may_still_run(
+                        error, [{"taskType": task_type, "taskUUID": task_uuid}], "getResponse",
+                    )
+                raise
             collector.ingest(_extract_items(poll_response))
             _maybe_raise_item_errors(
                 collector, task_type=task_type, task_uuid=task_uuid
@@ -882,12 +920,16 @@ class Runware:
                     )
                 elapsed = time.monotonic() - start
                 if elapsed >= poll_timeout_seconds:
-                    raise create_runware_error(
-                        "timeout",
-                        (
-                            f"Polling for task {task_uuid} timed out after "
-                            f"{elapsed:.0f}s"
+                    raise mark_may_still_run(
+                        create_runware_error(
+                            "timeout",
+                            (
+                                f"Polling for task {task_uuid} timed out after "
+                                f"{elapsed:.0f}s"
+                            ),
                         ),
+                        [wire_task],
+                        "getResponse",
                     )
 
                 await _interruptible_sleep(delay, cancel_event)
@@ -910,7 +952,11 @@ class Runware:
                         _ = wake_task.cancel()
 
                 if terminal_error["err"] is not None:
-                    raise terminal_error["err"]
+                    err = cast(RunwareError, terminal_error["err"])
+                    # The poll lost its connection, not the task, which was acknowledged.
+                    if err.code == "connection":
+                        _ = mark_may_still_run(err, [wire_task], "getResponse")
+                    raise err
 
                 _maybe_raise_item_errors(
                     collector,
@@ -956,12 +1002,15 @@ class Runware:
             if connected_for < _ACK_TIMEOUT_SECONDS and within_budget:
                 window = _ACK_TIMEOUT_SECONDS - connected_for
                 continue
-            raise create_runware_error(
-                "timeout",
-                (
-                    f"ACK not received for task {task_uuid} after "
-                    f"{_ACK_TIMEOUT_SECONDS:.0f}s"
+            raise mark_may_still_run(
+                create_runware_error(
+                    "timeout",
+                    (
+                        f"ACK not received for task {task_uuid} after "
+                        f"{_ACK_TIMEOUT_SECONDS:.0f}s"
+                    ),
                 ),
+                [{"taskUUID": task_uuid, "deliveryMethod": "async"}],
             )
 
     async def _ws_send_and_collect(
@@ -1044,10 +1093,11 @@ class Runware:
                 timeout=timeout_seconds,
             )
         except TimeoutError as exc:
-            raise create_runware_error(
+            error = create_runware_error(
                 "timeout",
                 f"WebSocket task {task_uuid} timed out after {timeout_seconds:.0f}s",
-            ) from exc
+            )
+            raise (error if can_resend(wire_task) else mark_may_still_run(error, [wire_task])) from exc
         finally:
             self._ws_transport.unsubscribe_from_task(task_uuid)
 
@@ -1241,7 +1291,7 @@ def _progress_value(item: LoosePayload) -> float | None:
 
 # Media results always arrive as `<thing>URL`, `<thing>Base64Data`, or
 # `<thing>DataURI` (image, video, audio, maskImage, guideImage, media), so
-# matching the suffix recognises every task type today and any media param added
+# matching the suffix recognizes every task type today and any media param added
 # later. UUID keys are deliberately excluded: an in-flight progress frame
 # carries `imageUUID` with no output attached yet.
 _RESULT_SUFFIXES: tuple[str, ...] = ("URL", "Base64Data", "DataURI")

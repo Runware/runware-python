@@ -304,6 +304,20 @@ def _variant_discriminator(variant: dict[str, Any]) -> str | None:
 # --------------------------------------------------------------------------- driver
 
 
+def _only_constrains(schema: dict[str, Any], variants: list[Any]) -> bool:
+    """
+    Whether a oneOf/anyOf next to the schema's own properties only says which
+    of those properties are required, rather than describing other shapes. A
+    union of its variants would drop the properties and accept anything.
+    """
+    own = schema.get("properties")
+    own_keys: set[str] = set(own) if isinstance(own, dict) else set()
+    return all(
+        isinstance(variant, dict) and set(variant.get("properties") or {}) <= own_keys
+        for variant in variants
+    )
+
+
 def build(schema_map: dict[str, Any]) -> str:
     inference: list[dict[str, Any]] = schema_map.get("inference") or []
     architectures: dict[str, Any] = schema_map.get("architectures") or {}
@@ -314,6 +328,7 @@ def build(schema_map: dict[str, Any]) -> str:
     response_types: dict[str, Any] | None = schema_map.get("responseTypes")
 
     inference_entries: list[tuple[str, str, str]] = []
+    model_params_by_task: dict[str, list[str]] = {}
     seen_airs: set[str] = set()
     typed_dicts: list[str] = []
     seen_class_names: set[str] = set()
@@ -329,7 +344,7 @@ def build(schema_map: dict[str, Any]) -> str:
         # union, so emit one TypedDict per variant and alias the name to their
         # Union. Variant classes are named by their discriminator const.
         one_of = schema.get("oneOf") or schema.get("anyOf")
-        if isinstance(one_of, list) and one_of:
+        if isinstance(one_of, list) and one_of and not _only_constrains(schema, one_of):
             variant_names: list[str] = []
             for i, variant in enumerate(one_of):
                 if not isinstance(variant, dict):
@@ -362,11 +377,14 @@ def build(schema_map: dict[str, Any]) -> str:
         )
         if not isinstance(task_type, str) or not isinstance(air, str):
             continue
-        _ = add_typed_dict(
+        params_class = add_typed_dict(
             to_class_name(slug, "Params"),
             request_schema,
             f"Inference params for curated model `{air}` (slug: {slug}).",
         )
+        _ = model_params_by_task.setdefault(task_type, [])
+        if params_class not in model_params_by_task[task_type]:
+            model_params_by_task[task_type].append(params_class)
         if isinstance(response_schema, dict):
             _ = add_typed_dict(
                 to_class_name(slug, "Result"),
@@ -577,6 +595,11 @@ def build(schema_map: dict[str, Any]) -> str:
 
     # ----- file assembly -----
 
+    needs_never = any(not model_params_by_task.get(t) for t in task_type_literals)
+    typing_imports = ", ".join(
+        sorted(["Literal", "NotRequired", "TypedDict"] + (["Never"] if needs_never else []))
+    )
+
     header = textwrap.dedent(f'''\
         """
         AUTO-GENERATED from runware schemas v{SCHEMAS_VERSION} — do not edit manually.
@@ -588,7 +611,7 @@ def build(schema_map: dict[str, Any]) -> str:
         from __future__ import annotations
 
         from dataclasses import dataclass
-        from typing import Literal, NotRequired, TypedDict
+        from typing import {typing_imports}
 
         SCHEMAS_VERSION = "{SCHEMAS_VERSION}"
 
@@ -602,6 +625,16 @@ def build(schema_map: dict[str, Any]) -> str:
         ''')
 
     body = "\n\n".join(typed_dicts) + "\n\n"
+
+    model_params_lines: list[str] = []
+    for task_type in sorted(task_type_literals):
+        members = model_params_by_task.get(task_type, [])
+        alias = to_class_name(task_type, "ModelParams")
+        joined = "\n    | ".join(members) if members else "Never"
+        model_params_lines.append(
+            f"# Every curated model's params for `{task_type}`.\n{alias} = (\n    {joined}\n)\n"
+        )
+    body += "\n".join(model_params_lines) + "\n"
 
     constants = (
         "\n# ----------------------------------------------------------- registry data\n\n"

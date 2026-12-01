@@ -119,6 +119,17 @@ class TestOnRetryCallback:
         assert [r[0] for r in retries] == [1, 2]
 
 
+@pytest.fixture
+def skip_the_waits(monkeypatch: pytest.MonkeyPatch) -> None:
+    """For tests that read the delays from on_retry, so the waits need not happen."""
+
+    async def no_wait(_seconds: float, _cancel_event: asyncio.Event | None) -> None:
+        return None
+
+    monkeypatch.setattr("runware.utils.retry.interruptible_sleep", no_wait)
+
+
+@pytest.mark.usefixtures("skip_the_waits")
 class TestBackoffSchedule:
     @pytest.mark.asyncio
     async def test_linear_grows_by_attempt(self) -> None:
@@ -222,3 +233,30 @@ class TestCancellation:
         assert exc_info.value.code == "aborted"
         # Only the first attempt ran — the cancel fired during the backoff sleep.
         assert calls == 1
+
+
+@pytest.mark.usefixtures("skip_the_waits")
+class TestMinDelay:
+    @pytest.mark.asyncio
+    async def test_never_waits_less_than_min_delay(self) -> None:
+        delays: list[int] = []
+        calls = 0
+
+        async def fn() -> str:
+            nonlocal calls
+            calls += 1
+            if calls < 2:
+                raise RuntimeError("fail")
+            return "ok"
+
+        _ = await with_retry(
+            fn,
+            max_retries=1,
+            retry_delay_ms=0,
+            retry_strategy="linear",
+            should_retry=lambda _: True,
+            on_retry=lambda _exc, _attempt, delay_ms: delays.append(delay_ms),
+            min_delay_ms=1_000,
+        )
+
+        assert delays == [1_000]

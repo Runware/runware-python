@@ -10826,14 +10826,29 @@ class ViduQ3Result(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
 
-class ViduQ3TurboParamsVariant1(TypedDict, total=False):
-    pass
+class ViduQ3TurboParams(TypedDict, total=False):
+    """Inference params for curated model `vidu:4@2` (slug: vidu-q3-turbo)."""
 
-class ViduQ3TurboParamsVariant2(TypedDict, total=False):
-    inputs: object
-
-# Inference params for curated model `vidu:4@2` (slug: vidu-q3-turbo).
-ViduQ3TurboParams = ViduQ3TurboParamsVariant1 | ViduQ3TurboParamsVariant2
+    model: Literal['vidu:4@2']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    width: NotRequired[int]
+    height: NotRequired[int]
+    duration: NotRequired[int]
+    seed: NotRequired[int]
+    providerSettings: NotRequired[dict[str, object]]
+    taskType: Literal['videoInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
 
 class ViduQ3TurboResult(TypedDict, total=False):
     """Inference result for curated model `vidu:4@2` (slug: vidu-q3-turbo)."""
@@ -14408,6 +14423,441 @@ class GetResponseResult2(TypedDict, total=False):
     status: Literal['processing', 'success', 'error']
     progress: NotRequired[int]
     error: NotRequired[dict[str, object]]
+
+# Every curated model's params for `3dInference`.
+ThreeDInferenceModelParams = (
+    Hyper3dRodinGen2Params
+    | TencentHunyuan3d31ProParams
+    | TencentHunyuan3d31RapidParams
+    | Meshy6Params
+    | MetaSam3dObjectsParams
+    | MicrosoftTrellis2Params
+    | TripoV31Params
+)
+
+# Every curated model's params for `audioInference`.
+AudioInferenceModelParams = (
+    MinimaxSpeech28Params
+    | MinimaxMusic26Params
+    | MinimaxMusicCoverParams
+    | MireloSfx15Params
+    | AlibabaQwen3Tts17bBaseParams
+    | AlibabaQwen3Tts17bCustomvoiceParams
+    | AlibabaQwen3Tts17bVoicedesignParams
+    | GoogleGemini31FlashTtsParams
+    | BytedanceSeedAudio10Params
+    | AceStepV15XlSftParams
+    | Dia22bParams
+    | AceStepV15XlBaseParams
+    | AceStepV15XlTurboParams
+    | AceStepV15BaseParams
+    | AceStepV15TurboParams
+    | HeygenVoice10Params
+    | HeygenVoice10TurboParams
+    | HeygenVoice10TurboFreeParams
+    | InworldTts15MaxParams
+    | InworldTts2Params
+    | InworldTts15MiniParams
+    | XaiTtsParams
+    | FishAudioS21ProParams
+)
+
+# Every curated model's params for `caption`.
+CaptionModelParams = (
+    OpenaiClipVitL14Params
+    | AlibabaQwen25Vl3bInstructParams
+    | AlibabaQwen25Vl7bInstructParams
+    | VitAgeClassifierParams
+    | Qwen25Vl7bAgeDetectorParams
+    | OpenAgeDetectionParams
+    | MetaLlava16Mistral7bParams
+)
+
+# Every curated model's params for `controlNetPreprocess`.
+ControlNetPreprocessModelParams = (
+    ControlnetPreprocessSoftedgeParams
+    | ControlnetPreprocessCannyParams
+    | ControlnetPreprocessDepthParams
+    | ControlnetPreprocessShuffleParams
+    | ControlnetPreprocessScribbleParams
+    | ControlnetPreprocessMlsdParams
+    | ControlnetPreprocessLineartAnimeParams
+    | ControlnetPreprocessLineartParams
+    | ControlnetPreprocessOpenposeParams
+    | ControlnetPreprocessTileParams
+    | ControlnetPreprocessSegParams
+    | ControlnetPreprocessNormalbaeParams
+)
+
+# Every curated model's params for `imageInference`.
+ImageInferenceModelParams = (
+    MinimaxH3ImageHighspeedParams
+    | MinimaxH3ImageParams
+    | Ideogram30RemixParams
+    | Ideogram2aParams
+    | Ideogram45Params
+    | Ideogram40RemixParams
+    | Ideogram2aRemixParams
+    | IdeogramLayerizeTextParams
+    | IdeogramObjectRemoverParams
+    | Ideogram20RemixParams
+    | Ideogram40qParams
+    | Ideogram40Params
+    | Ideogram30ReplaceBackgroundParams
+    | Ideogram30EditParams
+    | Ideogram20Params
+    | Ideogram30ReframeParams
+    | Ideogram45PreciseEditParams
+    | Ideogram30Params
+    | BflFlux11ProParams
+    | BflFlux1FillDevParams
+    | BflFlux1FillProParams
+    | BflFlux2Klein4bBaseParams
+    | BflFlux2Klein9bBaseParams
+    | BflFlux2DevParams
+    | BflFlux11ProUltraParams
+    | BflFlux1SchnellParams
+    | BflFlux2MaxParams
+    | BflFlux1DevParams
+    | BflFluxVirtualTryOnParams
+    | BflFlux2FlexParams
+    | BflFlux2ProParams
+    | BflFlux1KontextDevParams
+    | BflFlux1KontextProParams
+    | BflFlux2Klein9bParams
+    | BflFlux2Klein4bParams
+    | BflFlux1ExpandProParams
+    | BflFlux3ImageKleinParams
+    | BflFluxEraseParams
+    | BflFlux1KontextMaxParams
+    | BflFluxOutpaintingParams
+    | BflFlux2Klein9bKvParams
+    | BflFlux3ImageKleinBaseParams
+    | BflFlux3ImageParams
+    | BaiduErnieImageParams
+    | BaiduErnieImageTurboParams
+    | RecraftV41Params
+    | RecraftV41ProParams
+    | RecraftV4StylesProParams
+    | RecraftV4StylesParams
+    | RecraftV4ProParams
+    | RecraftV41UtilityParams
+    | RecraftV41UtilityProParams
+    | RecraftV4Params
+    | RecraftV41FlashParams
+    | BooguImage01EditTurboParams
+    | BooguImage01EditParams
+    | BriaFiboLiteParams
+    | Bria32Params
+    | BriaFibo20Params
+    | BriaFibo20EditParams
+    | BriaImageReplaceBackgroundParams
+    | BriaFiboEditToolsParams
+    | OpenaiGptImage25FlareParams
+    | OpenaiGptImage2Params
+    | OpenaiGptImage26FlareParams
+    | OpenaiGptImage15Params
+    | OpenaiGptImage25SunburstParams
+    | OpenaiGptImage26SunburstParams
+    | OpenaiGptImage1MiniParams
+    | AlibabaQwenImageLayeredParams
+    | AlibabaQwenImage30ProParams
+    | AlibabaQwenImageEdit2511Params
+    | AlibabaQwenImage2512Params
+    | AlibabaQwenImage30Params
+    | AlibabaWan27ImageParams
+    | AlibabaQwenImageParams
+    | AlibabaZImageParams
+    | AlibabaQwenImage21TurboParams
+    | AlibabaQwenImage20Params
+    | AlibabaQwenImage20ProParams
+    | AlibabaQwenImage21ProParams
+    | AlibabaWan26ImageParams
+    | AlibabaWan27ImageProParams
+    | AlibabaZImageTurboParams
+    | AlibabaQwenImageEditParams
+    | AlibabaWan25PreviewImageParams
+    | AlibabaQwenImageEditPlusParams
+    | GoogleNanoBananaProParams
+    | GoogleNanoBanana2LiteParams
+    | GoogleNanoBanana2Params
+    | GoogleNanoBanana21Params
+    | BytedanceSeedream40Params
+    | BytedanceSeedream50FlashParams
+    | BytedanceSeedream50LiteParams
+    | BytedanceSeedream45Params
+    | BytedanceSeedream50ProParams
+    | BytedanceSeedream55Params
+    | HidreamI1DevParams
+    | TwinflowZImageTurboParams
+    | HidreamI1FullParams
+    | ObjectEraserParams
+    | Kandinsky50ImageLiteParams
+    | HidreamI1FastParams
+    | Flux1DevSrpoParams
+    | StabilityaiStableDiffusionXlV10VaeFixParams
+    | StabilityaiStableDiffusion3Params
+    | MetaMuseImageParams
+    | PrunaaiPImageIdeogramParams
+    | PrunaaiPImageParams
+    | PrunaaiPImageEditParams
+    | PrunaaiPImageTryOnParams
+    | KlingaiImageO1Params
+    | KlingaiImage30Params
+    | KlingaiImageO3Params
+    | ViduQ1ImageParams
+    | XaiGrokImagineImageParams
+    | XaiGrokImagineImage20Params
+    | RundiffusionJuggernautLightningFluxParams
+    | RundiffusionJuggernautProFluxParams
+    | RundiffusionJuggernautZFastParams
+    | RundiffusionJuggernautZParams
+    | RundiffusionJuggernautBaseFluxParams
+    | RunwayGen4ImageParams
+    | RunwayGen4ImageTurboParams
+    | Krea2MediumTurboParams
+    | Krea2RawParams
+    | Krea2MediumParams
+    | Krea3Params
+    | KreaFlux1KreaDevParams
+    | Krea2TurboParams
+    | Krea2LargeParams
+    | LumaUni1MaxParams
+    | LumaUni1Params
+    | SourcefulRiverflow25ProParams
+    | SourcefulRiverflow20ProParams
+    | SourcefulRiverflow25FastParams
+    | SourcefulRiverflow20FastParams
+    | ExactlyPhotoDistantRealityParams
+    | ExactlyPhotoBrightPulseParams
+    | ExactlyPhotoWarmLightParams
+    | ExactlyPhotoExtremeContrastParams
+    | ExactlyPhotoGrainFilmLookParams
+    | ExactlyPhotoJourneyParams
+)
+
+# Every curated model's params for `imageMasking`.
+ImageMaskingModelParams = (
+    MediapipeLipsMeshParams
+    | Yolov8nHandParams
+    | Yolov8nFaceParams
+    | Yolov8sFaceParams
+    | MediapipeNoseEyesMeshParams
+    | MediapipeFaceMeshParams
+    | Yolov8nPersonSegParams
+    | MediapipeNoseLipsMeshParams
+    | MediapipeEyesLipsMeshParams
+    | MediapipeFaceFullParams
+    | MediapipeNoseMeshParams
+    | MediapipeEyesMeshParams
+    | MediapipeFaceShortParams
+    | MediapipeFaceMeshEyesOnlyParams
+    | Yolov8sPersonSegParams
+)
+
+# Every curated model's params for `promptEnhance`.
+PromptEnhanceModelParams = (
+    Llama318bPromptEnhancerParams
+)
+
+# Every curated model's params for `removeBackground`.
+RemoveBackgroundModelParams = (
+    IdeogramRemoveBackgroundParams
+    | BriaVideoBackgroundRemovalParams
+    | BriaRmbgV20Params
+    | BirefnetGeneralParams
+    | BirefnetMassiveTrDis5kTrTesParams
+    | BirefnetV1BaseParams
+    | BirefnetPortraitParams
+    | BirefnetGeneralResolution512x512Fp16Params
+    | BirefnetV1BaseCodParams
+    | BirefnetMattingParams
+    | BirefnetDisParams
+    | RembgV14Params
+    | BirefnetHrsodDhuParams
+)
+
+# Every curated model's params for `textInference`.
+TextInferenceModelParams = (
+    MinimaxM27Params
+    | MinimaxM3Params
+    | MinimaxM27HighspeedParams
+    | ZaiGlm51Params
+    | OpenaiGpt5NanoParams
+    | OpenaiGpt54ProParams
+    | OpenaiGpt55Params
+    | OpenaiGpt54NanoParams
+    | OpenaiGpt54Params
+    | OpenaiGpt54MiniParams
+    | OpenaiGpt5MiniParams
+    | GoogleGemini35FlashParams
+    | GoogleGemini31FlashLiteParams
+    | GoogleGemini3FlashParams
+    | GoogleGemini31ProParams
+    | AnthropicClaudeSonnet46Params
+    | AnthropicClaudeHaiku45Params
+    | AnthropicClaudeOpus48Params
+    | AnthropicClaudeFable5Params
+    | AnthropicClaudeOpus47Params
+    | XaiGrok43Params
+)
+
+# Every curated model's params for `tools`.
+ToolsModelParams = (
+    FfmpegParams
+)
+
+# Every curated model's params for `training`.
+TrainingModelParams = (
+    RunwareQwenImageStyleLoraTrainingParams
+    | RunwareFlux1DevStyleLoraTrainingParams
+    | RunwareZImageStyleLoraTrainingParams
+    | RunwareFlux2Klein9bStyleLoraTrainingParams
+    | RunwareFlux2Klein4bStyleLoraTrainingParams
+    | ExactlyIllustrativeTrainingParams
+)
+
+# Every curated model's params for `upscale`.
+UpscaleModelParams = (
+    BflFlux3UpscalerParams
+    | BriaImageIncreaseResolutionParams
+    | BriaVideoIncreaseResolutionParams
+    | BytedanceVideoEnhancementProParams
+    | BytedanceVideoUpscalerParams
+    | BytedanceVideoEnhancementStandardParams
+    | ClarityParams
+    | SwinirParams
+    | RealEsrganParams
+    | CcsrParams
+    | StableDiffusionLatentUpscalerParams
+    | PrunaaiPImageUpscaleParams
+    | PrunaaiPVideoUpscaleParams
+    | TopazlabsProteus4Params
+    | TopazlabsStarlightPrecise25Params
+    | TopazlabsWonder4Params
+    | TopazlabsWonder35Params
+)
+
+# Every curated model's params for `vectorize`.
+VectorizeModelParams = (
+    IdeogramVector10Params
+    | RecraftVectorizeParams
+    | RecraftV4StylesProVectorParams
+    | RecraftV4ProVectorParams
+    | RecraftV4VectorParams
+    | RecraftV4StylesVectorParams
+    | PicsartImageVectorizerParams
+)
+
+# Every curated model's params for `videoInference`.
+VideoInferenceModelParams = (
+    MinimaxH3MaxTurboParams
+    | MinimaxH3FastParams
+    | MinimaxH3LiteParams
+    | MinimaxHailuo02Params
+    | MinimaxHailuo23Params
+    | MinimaxHailuo23FastParams
+    | MinimaxH3MaxParams
+    | Minimax01Params
+    | MinimaxH3Params
+    | Minimax01DirectorParams
+    | Minimax01LiveParams
+    | MinimaxH3HighspeedParams
+    | BflFluxVideoEditFastParams
+    | BflFlux3VideoParams
+    | BriaVideoEraserParams
+    | CreatifyAuroraV1Params
+    | CreatifyAuroraV1FastParams
+    | AlibabaWan30Params
+    | AlibabaHappyhorse10Params
+    | AlibabaWan27Params
+    | AlibabaWan30PrimeParams
+    | AlibabaWan26Params
+    | AlibabaHappyhorse11Params
+    | AlibabaWan26FlashParams
+    | AlibabaWan25PreviewParams
+    | PixverseV5Params
+    | PixverseV45Params
+    | PixverseModifyParams
+    | PixverseV35Params
+    | PixverseV6Params
+    | PixverseV56Params
+    | PixverseV4Params
+    | PixverseV5FastParams
+    | PixverseV55Params
+    | PixverseLipsyncParams
+    | GoogleVeo31Params
+    | GoogleGeminiOmniFlash12Params
+    | GoogleVeo31FastParams
+    | GoogleVeo31LiteParams
+    | GoogleGeminiOmniFlash11Params
+    | BytedanceSeedance10ProParams
+    | BytedanceSeedance25Params
+    | BytedanceSeedance10ProFastParams
+    | BytedanceOmnihuman15Params
+    | BytedanceSeedance20MiniParams
+    | BytedanceSeedance20Params
+    | BytedanceOmnihuman1Params
+    | BytedanceSeedance25FlashParams
+    | BytedanceSeedance20FastParams
+    | SkyworkSkyreelsV4Params
+    | PrunaaiPVideoAnimateParams
+    | PrunaaiPVideoAvatarParams
+    | PrunaaiPVideoParams
+    | PrunaaiPVideo2ProParams
+    | PrunaaiPVideo2ProReplaceParams
+    | PrunaaiPVideoEditParams
+    | PrunaaiPVideo2Params
+    | PrunaaiPVideoReplaceParams
+    | PrunaaiPVideo2ProAvatarParams
+    | SyncReact1Params
+    | SyncLipsync2ProParams
+    | Sync3Params
+    | SyncLipsync2Params
+    | HeygenAvatarIvParams
+    | HeygenVideoAgentParams
+    | HeygenVideoTranslate10Params
+    | HeygenAvatarVParams
+    | HeygenVideo10Params
+    | KlingaiVideo30Omni4kParams
+    | KlingaiVideo304kParams
+    | KlingaiVideoO1StandardParams
+    | KlingaiVideo26ProParams
+    | KlingaiLipSyncParams
+    | KlingaiVideo40FlashParams
+    | KlingaiVideo30TurboParams
+    | KlingaiVideoO1ProParams
+    | KlingaiVideo30StandardParams
+    | KlingaiVideo30OmniStandardParams
+    | KlingaiVideo26StandardParams
+    | Klingai25TurboProParams
+    | KlingaiVideo40Params
+    | KlingaiAvatar20ProParams
+    | KlingaiVideo30ProParams
+    | KlingaiVideo30OmniProParams
+    | Klingai25TurboStandardParams
+    | KlingaiAvatar20StandardParams
+    | ViduQ2ProParams
+    | ViduQ3Params
+    | ViduQ3TurboParams
+    | ViduQ1ClassicParams
+    | Vidu20Params
+    | ViduQ2TurboParams
+    | ViduQ1Params
+    | XaiGrokImagineVideo15LiteParams
+    | XaiGrokImagineVideoParams
+    | XaiGrokImagineVideo15Params
+    | LightricksLtx23Params
+    | LightricksLtx23FastParams
+    | LightricksLtx2Params
+    | LightricksLtx25FastParams
+    | LightricksLtx25ProParams
+    | RunwayAleph20Params
+    | RunwayGen45Params
+    | RunwayGen4TurboParams
+    | LumaRay32Params
+    | VeedFabric10HostedParams
+)
 
 
 # ----------------------------------------------------------- registry data

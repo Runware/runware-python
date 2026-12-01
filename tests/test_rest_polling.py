@@ -286,3 +286,25 @@ class TestSyncDelivery:
         assert mock.send_request.call_count == 1
         sent = mock.send_request.call_args.args[0]
         assert sent["deliveryMethod"] == "sync"
+
+
+class TestPollingTimeout:
+    @pytest.mark.asyncio
+    async def test_a_task_still_processing_at_the_deadline_may_still_be_running(self) -> None:
+        client = Runware(api_key="sk-test", transport="rest", timeout=5_000, poll_timeout=300)
+        processing: dict[str, Any] = {"data": [{"taskUUID": "u1", "status": "processing"}]}
+        _ = _patch_transport(client, [{"data": []}] + [processing] * 10)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await client.run({
+                "taskType": "imageInference",
+                "taskUUID": "u1",
+                "model": "runware:101@1",
+                "positivePrompt": "ok",
+            })
+
+        assert exc_info.value.code == "timeout"
+        assert exc_info.value.retryable is False
+        assert exc_info.value.task_uuid == "u1"
+        assert "getResponse for u1" in str(exc_info.value)
+        await client.close()

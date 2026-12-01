@@ -271,13 +271,13 @@ class TestRestSyncGatewayTimeout:
         assert exc_info.value.retryable is False
 
     @pytest.mark.asyncio
-    async def test_still_retries_any_other_504(self) -> None:
+    async def test_still_retries_any_other_504_on_a_task_it_can_send_again(self) -> None:
         session = MockSession()
         session.add("POST", URL, _gateway_timeout("timeoutProvider"))
         client = _retrying_client_with(session)
         try:
             with pytest.raises(RunwareError):
-                await client.run(SAMPLE_PARAMS)
+                await client.get_response({"taskUUID": "t1"})
         finally:
             await client.close()
         assert session.count("POST", URL) == 4

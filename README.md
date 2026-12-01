@@ -190,7 +190,7 @@ async with Runware(transport="websocket") as client:
     videos = await client.run({"model": "google:3@3", "positivePrompt": "...", "width": 1280, "height": 720})
 ```
 
-WebSocket connections are automatically recovered on network interruptions. Requests made while the connection is down wait for it to come back. After a reconnect, the SDK sends again any read or async request that had no reply yet. A synchronous request that may already have run fails with a `connection` error instead of being sent twice.
+WebSocket connections are automatically recovered on network interruptions. Requests made while the connection is down wait for it to come back. After a reconnect, the SDK sends again any read, and any async request the API refuses to run twice, that had no reply yet. A request that may already have run (sync tasks, uploads, async text and audio) fails with a `connection` error and `retryable=False` instead of being sent twice.
 
 ### REST
 
@@ -319,7 +319,7 @@ async with Runware() as client:
         })
     except RunwareError as exc:
         print(exc.code)              # 'validation' | 'auth' | 'quota' | ...
-        print(exc.retryable)         # True for provider/timeout/connection/rateLimit/serverError
+        print(exc.retryable)         # True for provider/timeout/connection/rateLimit/serverError, unless the task may already have run
         print(exc.message)           # Human-readable description
         print(exc.parameter)         # Which param caused the error, if any
         print(exc.documentation)     # Link to model / utility / errors docs
@@ -381,7 +381,7 @@ The constructor derives `code` and `documentation` URL from the raw code + model
 | `timeout` | `1_200_000` (ms) | per-HTTP-call (one POST, one `getResponse` poll) |
 | `poll_timeout` | `1_200_000` (ms) | end-to-end polling budget on either transport |
 | `auth_timeout` | `15_000` (ms) | WebSocket auth handshake |
-| `max_retries` | `3` | REST retries. A sync task the server stopped waiting for (`failedTaskTimeout`) is never resent |
+| `max_retries` | `3` | REST retries after a timeout, a network error, a 5xx, a 408 or a 429. A request that could run twice (sync tasks, uploads, async text and audio) is resent only when it never reached the API (408, 429, or a connection that never opened). When its outcome is unknown, it fails with `retryable=False` and the `task_uuid` to read its result |
 | `retry_delay` | `1_000` (ms) | base backoff |
 | `retry_strategy` | `"exponential"` | or `"linear"` |
 | `max_reconnect_attempts` | `inf` | WebSocket reconnect cap |
@@ -464,7 +464,7 @@ from runware import RunOptions
 await client.run(
     {"model": "runware:400@1", "positivePrompt": "A landscape"},
     RunOptions(
-        timeout=600_000,         # ms — override config.poll_timeout for this call
+        timeout=600_000,         # ms — override config.poll_timeout, and config.timeout for each REST request, for this call
         cancel_event=cancel,     # asyncio.Event — cancel this call
         on_result=watch,         # fires per item as it completes
         on_progress=progress,    # fires when an item's progress % changes

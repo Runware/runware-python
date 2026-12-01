@@ -16,33 +16,92 @@ from typing import Self, cast
 
 import aiohttp
 
-from ..errors import create_runware_error, is_runware_error, parse_api_error
+from ..errors import RunwareError, create_runware_error, is_runware_error, parse_api_error
 from ..types.sdk import LoosePayload, SDKConfig
 from ..types.transport import RequestOptions, WireFrame
 from ..user_agent import user_agent
 from ..utils.retry import with_retry
+from .resend import (
+    ASYNC_RESEND_MIN_AGE_SECONDS,
+    can_resend,
+    is_deduped_async_submission,
+    mark_may_still_run,
+)
 
-_RETRYABLE_STATUS = {408, 429}
+# The request never reached the API: it answered 408 or 429 without taking
+# it, or Cloudflare in front of it could not reach it (521, 522, 523, 525,
+# 526). A 520 or 524 may come after the API took the request.
+_REFUSED_STATUS = {408, 429, 521, 522, 523, 525, 526}
 
-_STILL_RUNNING_CODE = "failedTaskTimeout"
-
-_still_running: weakref.WeakSet[BaseException] = weakref.WeakSet()
+# Replies that leave the task's outcome unknown: a 5xx with no body, or a
+# timeout the server reports.
+_outcome_unknown: weakref.WeakSet[BaseException] = weakref.WeakSet()
 
 
 def _is_retryable_status(status: int) -> bool:
-    return status in _RETRYABLE_STATUS or 500 <= status < 600
+    return status in _REFUSED_STATUS or 500 <= status < 600
 
 
-def _first_error_code(body: object) -> object:
+def _was_refused(error: BaseException) -> bool:
+    return (
+        is_runware_error(error)
+        and error.status_code is not None
+        and error.status_code in _REFUSED_STATUS
+    )
+
+
+def _never_reached_server(error: BaseException) -> bool:
+    # Failed to connect, so nothing was sent.
+    return isinstance(error, aiohttp.ClientConnectorError)
+
+
+def _is_network_error(error: BaseException) -> bool:
+    return isinstance(error, (aiohttp.ClientConnectionError, aiohttp.ClientPayloadError))
+
+
+def _may_have_run(error: BaseException) -> bool:
+    return (
+        isinstance(error, TimeoutError)
+        or (_is_network_error(error) and not _never_reached_server(error))
+        or error in _outcome_unknown
+    )
+
+
+def _conflicts_as_ack(body: object, payload: list[LoosePayload]) -> WireFrame | None:
+    """
+    A resent async submission that the server answers with `conflictTaskUUID`
+    reached it before, so the conflict is its ACK. Only when every error is
+    such a conflict, since anything else is a real failure.
+    """
     if not isinstance(body, dict):
         return None
     errors = cast(dict[str, object], body).get("errors")
     if not isinstance(errors, list) or not errors:
         return None
-    first = cast(list[object], errors)[0]
-    if not isinstance(first, dict):
-        return None
-    return cast(dict[str, object], first).get("code")
+
+    async_tasks = {
+        str(task.get("taskUUID")): task for task in payload if is_deduped_async_submission(task)
+    }
+    conflicted: list[str] = []
+    for error in cast(list[object], errors):
+        if not isinstance(error, dict):
+            return None
+        entry = cast(dict[str, object], error)
+        task_uuid = entry.get("taskUUID")
+        if entry.get("code") != "conflictTaskUUID" or not isinstance(task_uuid, str):
+            return None
+        if task_uuid not in async_tasks:
+            return None
+        if task_uuid not in conflicted:
+            conflicted.append(task_uuid)
+
+    data = cast(dict[str, object], body).get("data")
+    rows = list(cast(list[dict[str, object]], data)) if isinstance(data, list) else []
+    rows.extend(
+        {"taskType": async_tasks[task_uuid].get("taskType"), "taskUUID": task_uuid}
+        for task_uuid in conflicted
+    )
+    return {"data": rows}
 
 
 class RestTransport:
@@ -93,25 +152,66 @@ class RestTransport:
         url = self._config.http_base_url
         per_request_timeout = (options.timeout if options else None) or self._config.timeout
         cancel_event = options.cancel_event if options else None
+        resendable = all(can_resend(task) for task in payload)
+        has_async_submission = any(is_deduped_async_submission(task) for task in payload)
+        attempts = 0
+        # Whether a failed attempt may have reached the server.
+        may_have_arrived = False
+
+        async def attempt() -> WireFrame:
+            nonlocal attempts, may_have_arrived
+            attempts += 1
+            try:
+                return await self._do_post(
+                    url, payload, per_request_timeout, cancel_event, resent=may_have_arrived,
+                )
+            except BaseException as error:
+                if not _was_refused(error) and not _never_reached_server(error):
+                    may_have_arrived = True
+                raise
+
+        def should_retry(error: BaseException) -> bool:
+            if resendable:
+                return self._should_retry(error)
+            return _was_refused(error) or _never_reached_server(error)
 
         try:
             return await with_retry(
-                lambda: self._do_post(url, payload, per_request_timeout, cancel_event),
+                attempt,
                 max_retries=self._config.max_retries,
                 retry_delay_ms=self._config.retry_delay,
                 retry_strategy=self._config.retry_strategy,
                 cancel_event=cancel_event,
-                should_retry=self._should_retry,
+                should_retry=should_retry,
                 on_retry=self._log_retry,
-            )
-        except TimeoutError as exc:
-            raise create_runware_error(
-                "timeout",
-                (
-                    f"REST request timed out after {per_request_timeout}ms "
-                    f"(gave up after {self._config.max_retries + 1} attempts)"
+                min_delay_ms=(
+                    round(ASYNC_RESEND_MIN_AGE_SECONDS * 1000) if has_async_submission else 0
                 ),
-            ) from exc
+            )
+        except (TimeoutError, aiohttp.ClientError, RunwareError) as exc:
+            failure = self._as_runware_error(exc, per_request_timeout, attempts)
+            # A resent async submission whose first attempt may have arrived
+            # can be running even when every resend failed.
+            unknown_outcome = (
+                may_have_arrived and has_async_submission if resendable else _may_have_run(exc)
+            )
+            aborted = is_runware_error(exc) and exc.code == "aborted"
+            if unknown_outcome and not aborted:
+                _ = mark_may_still_run(failure, payload)
+            if failure is exc:
+                raise
+            raise failure from exc
+
+    @staticmethod
+    def _as_runware_error(error: BaseException, timeout_ms: int, attempts: int) -> RunwareError:
+        if isinstance(error, RunwareError):
+            return error
+        if isinstance(error, TimeoutError):
+            retried = f" (gave up after {attempts} attempts)" if attempts > 1 else ""
+            return create_runware_error(
+                "timeout", f"REST request timed out after {timeout_ms}ms{retried}",
+            )
+        return create_runware_error("connectionFailed", f"The connection to the API failed: {error}")
 
     async def _do_post(
         self,
@@ -119,6 +219,8 @@ class RestTransport:
         payload: list[LoosePayload],
         timeout_ms: int,
         cancel_event: asyncio.Event | None,
+        *,
+        resent: bool = False,
     ) -> WireFrame:
         session = await self._ensure_session()
         timeout = aiohttp.ClientTimeout(total=timeout_ms / 1000.0)
@@ -143,6 +245,10 @@ class RestTransport:
                     except json.JSONDecodeError:
                         body = None
 
+                    ack = _conflicts_as_ack(body, payload) if resent else None
+                    if ack is not None:
+                        return ack
+
                     context_task_type: str | None = None
                     context_model: str | None = None
                     first_task = payload[0] if payload else None
@@ -157,9 +263,8 @@ class RestTransport:
                             model=context_model,
                         )
                         err.status_code = response.status
-                        if _first_error_code(body) == _STILL_RUNNING_CODE:
-                            err.retryable = False
-                            _still_running.add(err)
+                        if err.code == "timeout":
+                            _outcome_unknown.add(err)
                         raise err
 
                     if response.status == 401:
@@ -172,11 +277,14 @@ class RestTransport:
                             status_code=401,
                         )
 
-                    raise create_runware_error(
+                    failure = create_runware_error(
                         "httpError",
                         f"HTTP {response.status}: {response.reason or ''}",
                         status_code=response.status,
                     )
+                    if response.status >= 500 and response.status not in _REFUSED_STATUS:
+                        _outcome_unknown.add(failure)
+                    raise failure
 
                 try:
                     # aiohttp.json() is untyped (returns Any). Narrow at the
@@ -188,16 +296,20 @@ class RestTransport:
                     json.JSONDecodeError,
                     ValueError,
                 ) as exc:
-                    raise create_runware_error(
+                    failure = create_runware_error(
                         "parseError",
                         (
                             f"Server returned HTTP {response.status} with a "
                             f"non-JSON body ({type(exc).__name__})"
                         ),
                         status_code=response.status,
-                    ) from exc
+                    )
+                    # The API took the request, so the task may have run.
+                    _outcome_unknown.add(failure)
+                    raise failure from exc
                 self._config.log.receive(json.dumps(body_json, default=str))
-                return body_json
+                ack = _conflicts_as_ack(body_json, payload) if resent else None
+                return ack if ack is not None else body_json
 
         if cancel_event is None:
             return await do_request()
@@ -221,8 +333,6 @@ class RestTransport:
     @staticmethod
     def _should_retry(error: BaseException) -> bool:
         if is_runware_error(error) and error.code == "aborted":
-            return False
-        if error in _still_running:
             return False
         if isinstance(error, TimeoutError):
             return True

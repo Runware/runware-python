@@ -289,7 +289,49 @@ class TestHoldAndResend:
         assert server.sent_on("imageInference") == [1]
         error = parse_api_error(frames[0]["error"])
         assert error.code == "connection"
-        assert "may have been processed" in str(error)
+        assert error.retryable is False
+        assert error.task_uuid == "t1"
+        assert "may still be running" in str(error)
+        assert "getTaskDetails for t1" in str(error)
+        await transport.disconnect()
+
+    async def test_fails_an_async_text_task_that_may_have_run_instead_of_resending(self) -> None:
+        server = FakeServer()
+        transport = _transport(server)
+        await transport.connect()
+
+        frames: list[Any] = []
+        transport.subscribe_to_task("t1", frames.append)
+        await transport.send_request({"taskType": "textInference", "taskUUID": "t1", "deliveryMethod": "async"})
+        server.drop()
+
+        await _wait_for(lambda: len(frames) == 1)
+        await asyncio.sleep(1.1)
+        assert server.sent_on("textInference") == [1]
+        error = parse_api_error(frames[0]["error"])
+        assert error.retryable is False
+        assert "getResponse for t1" in str(error)
+        await transport.disconnect()
+
+    async def test_keeps_a_conflict_on_a_resent_read_as_an_error(self) -> None:
+        server = FakeServer()
+
+        def handler(task: dict[str, Any], conn: FakeConnection) -> None:
+            if conn.id > 1:
+                conn.deliver(_conflict(task["taskUUID"]))
+
+        server.handler = handler
+        transport = _transport(server)
+        await transport.connect()
+
+        frames: list[Any] = []
+        transport.subscribe_to_task("t1", frames.append)
+        await transport.send_request({"taskType": "getResponse", "taskUUID": "t1"})
+        server.drop()
+
+        await _wait_for(lambda: len(frames) == 1)
+        assert server.sent_on("getResponse") == [1, 2]
+        assert "error" in frames[0]
         await transport.disconnect()
 
     async def test_sends_a_sync_request_held_during_the_reconnect_once(self) -> None:
@@ -603,4 +645,71 @@ class TestRunOverADroppingConnection:
         results = await asyncio.wait_for(client.run(IMAGE_PARAMS), timeout=10)
         assert results[0]["imageURL"] == "https://example.com/img.jpg"
         assert server.sent_on("imageInference") == [1, len(server.sockets)]
+        await client.close()
+
+
+class TestTimeoutsOverWebSocket:
+    async def test_a_sync_task_that_timed_out_may_still_be_running(self) -> None:
+        server = FakeServer()
+        client = _client(server)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await client.run(
+                {**IMAGE_PARAMS, "taskUUID": "t1", "deliveryMethod": "sync"}, RunOptions(timeout=50),
+            )
+
+        assert exc_info.value.code == "timeout"
+        assert exc_info.value.retryable is False
+        assert exc_info.value.task_uuid == "t1"
+        assert "getTaskDetails for t1" in str(exc_info.value)
+        await client.close()
+
+    async def test_a_read_that_timed_out_stays_retryable(self) -> None:
+        server = FakeServer()
+        client = _client(server)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await client.model_search({"search": "x"}, RunOptions(timeout=50))
+
+        assert exc_info.value.code == "timeout"
+        assert exc_info.value.retryable is True
+        await client.close()
+
+    async def test_an_async_task_still_processing_at_the_deadline_may_still_be_running(self) -> None:
+        server = FakeServer()
+
+        def handler(task: dict[str, Any], conn: FakeConnection) -> None:
+            if task["taskType"] == "imageInference":
+                conn.deliver({"data": [{"taskType": "imageInference", "taskUUID": task["taskUUID"]}]})
+            else:
+                conn.deliver({"data": [{"taskUUID": task["taskUUID"], "status": "processing"}]})
+
+        server.handler = handler
+        client = _client(server)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await asyncio.wait_for(
+                client.run({**IMAGE_PARAMS, "taskUUID": "t1"}, RunOptions(timeout=300)), timeout=10,
+            )
+
+        assert exc_info.value.code == "timeout"
+        assert exc_info.value.retryable is False
+        assert exc_info.value.task_uuid == "t1"
+        assert "getResponse for t1" in str(exc_info.value)
+        await client.close()
+
+    async def test_an_async_task_with_no_ack_may_still_be_running(
+        self, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr("runware.client._ACK_TIMEOUT_SECONDS", 0.3, raising=False)
+        server = FakeServer()
+        client = _client(server)
+        await client.connect()
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await asyncio.wait_for(client.run({**IMAGE_PARAMS, "taskUUID": "t1"}), timeout=10)
+
+        assert "ACK not received for task t1" in str(exc_info.value)
+        assert exc_info.value.retryable is False
+        assert "getResponse for t1" in str(exc_info.value)
         await client.close()

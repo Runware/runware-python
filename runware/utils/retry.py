@@ -38,6 +38,7 @@ async def with_retry(
     should_retry: Callable[[BaseException], bool],
     cancel_event: asyncio.Event | None = None,
     on_retry: Callable[[BaseException, int, int], None] | None = None,
+    min_delay_ms: int = 0,
 ) -> T:
     """
     Run `fn` with retry on exceptions matching `should_retry`.
@@ -63,7 +64,9 @@ async def with_retry(
             if attempt >= max_retries:
                 raise
 
-            delay_ms = calculate_retry_delay(attempt, retry_delay_ms, retry_strategy)
+            delay_ms = max(
+                calculate_retry_delay(attempt, retry_delay_ms, retry_strategy), min_delay_ms,
+            )
             attempt += 1
 
             if on_retry is not None:
