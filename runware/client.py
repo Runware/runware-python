@@ -953,8 +953,8 @@ class Runware:
 
                 if terminal_error["err"] is not None:
                     err = cast(RunwareError, terminal_error["err"])
-                    # The poll lost its connection, not the task, which was acknowledged.
-                    if err.code == "connection":
+                    # The poll lost its connection or its key, not the task, which was acknowledged.
+                    if err.code in ("connection", "auth"):
                         _ = mark_may_still_run(err, [wire_task], "getResponse")
                     raise err
 
@@ -1002,6 +1002,14 @@ class Runware:
             if connected_for < _ACK_TIMEOUT_SECONDS and within_budget:
                 window = _ACK_TIMEOUT_SECONDS - connected_for
                 continue
+            if self._ws_transport.is_held(task_uuid):
+                raise create_runware_error(
+                    "timeout",
+                    (
+                        f"Task {task_uuid} timed out after {time.monotonic() - submitted_at:.1f}s "
+                        "waiting for the connection, and was never sent"
+                    ),
+                )
             raise mark_may_still_run(
                 create_runware_error(
                     "timeout",
@@ -1093,6 +1101,14 @@ class Runware:
                 timeout=timeout_seconds,
             )
         except TimeoutError as exc:
+            if self._ws_transport.is_held(task_uuid):
+                raise create_runware_error(
+                    "timeout",
+                    (
+                        f"WebSocket task {task_uuid} timed out after {timeout_seconds:g}s "
+                        "waiting for the connection, and was never sent"
+                    ),
+                ) from exc
             error = create_runware_error(
                 "timeout",
                 f"WebSocket task {task_uuid} timed out after {timeout_seconds:.0f}s",

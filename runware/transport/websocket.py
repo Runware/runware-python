@@ -82,6 +82,11 @@ class WebSocketTransport:
     def is_connected(self) -> bool:
         return self._connected
 
+    def is_held(self, task_uuid: str) -> bool:
+        """Whether a request is still held for the connection to come back, so it never left."""
+        request = self._in_flight.get(task_uuid)
+        return request is not None and not request.sent
+
     @property
     def session_id(self) -> str | None:
         return self._session_uuid
@@ -101,7 +106,14 @@ class WebSocketTransport:
             # give-up doesn't start already over the limit.
             self._reconnect_attempt = 0
             self._key_rejected = False
-            await self._open_once()
+            try:
+                await self._open_once()
+            except RunwareError as exc:
+                # No reconnect follows a rejected key, so requests held for one
+                # fail here, as they do when a reconnect meets the rejection.
+                if self._key_rejected:
+                    self._fail_tasks("authFailed", str(exc))
+                raise
 
     async def ensure_connected(self) -> None:
         """Connect unless connected, or unless a reconnect is already under way."""
@@ -274,8 +286,12 @@ class WebSocketTransport:
                 f"WebSocket connection failed: {exc}",
             ) from exc
 
+        opened = self._ws
         try:
             await self._authenticate()
+            # A closing socket can still deliver the reply after disconnect().
+            if self._ws is not opened:
+                raise create_runware_error("disconnected", "Client disconnected")
         except BaseException:
             await self._teardown_socket(close_socket=True)
             raise

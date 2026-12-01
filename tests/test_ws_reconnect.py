@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 from collections.abc import Callable
 from typing import Any
@@ -133,9 +134,8 @@ def _client(server: FakeServer, **overrides: Any) -> Runware:
     return Runware(
         api_key="sk-test",
         transport="websocket",
-        retry_delay=10,
         dependencies=RuntimeDependencies(ws_connect=server.connect),  # pyright: ignore[reportArgumentType]
-        **overrides,
+        **{"retry_delay": 10, **overrides},
     )
 
 
@@ -415,6 +415,28 @@ class TestKeyRejectionAndClose:
             await transport.send_request({"taskType": "getResponse", "taskUUID": "t2"})
         await transport.disconnect()
 
+    async def test_a_connect_whose_key_is_rejected_fails_the_requests_held_for_a_reconnect(self) -> None:
+        server = FakeServer()
+        client = _client(server, retry_delay=3000)
+        await client.connect()
+        transport = client._ws_transport
+        assert transport is not None
+        server.down = True
+        server.drop()
+        await _wait_until_dropped(transport)
+        frames: list[Any] = []
+        transport.subscribe_to_task("held-9", frames.append)
+        await transport.send_request({"taskType": "getResponse", "taskUUID": "held-9"})
+        server.down = False
+        server.reject_key = True
+
+        with pytest.raises(RunwareError):
+            await transport.connect()
+
+        assert len(frames) == 1
+        assert parse_api_error(frames[0]["error"]).code == "auth"
+        await client.close()
+
     async def test_close_closes_the_socket(self) -> None:
         server = FakeServer()
         client = _client(server)
@@ -473,6 +495,63 @@ class TestConnectRaces:
         server.down = False
         await _wait_for(lambda: transport.is_connected)
         assert len(server.sockets) == 2
+        await transport.disconnect()
+
+
+    async def test_a_connect_that_fails_during_a_backoff_leaves_held_requests_to_the_reconnect(self) -> None:
+        server = FakeServer()
+        server.handler = lambda task, conn: conn.deliver(
+            {"data": [{"taskUUID": task["taskUUID"], "status": "processing"}]},
+        )
+        client = _client(server, retry_delay=300)
+        await client.connect()
+        transport = client._ws_transport
+        assert transport is not None
+        server.down = True
+        server.drop()
+        await _wait_until_dropped(transport)
+        frames: list[Any] = []
+        transport.subscribe_to_task("held-5", frames.append)
+        await transport.send_request({"taskType": "getResponse", "taskUUID": "held-5"})
+
+        with pytest.raises(RunwareError):
+            await transport.connect()
+        assert frames == []
+        server.down = False
+
+        await _wait_for(lambda: len(frames) == 1)
+        assert frames[0]["data"][0]["status"] == "processing"
+        await client.close()
+
+    async def test_stays_disconnected_when_the_auth_reply_lands_after_disconnect(
+        self, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def close_with_the_reply_in_flight(conn: FakeConnection) -> None:
+            conn.deliver({"data": [{"taskType": "authentication", "connectionSessionUUID": "s-1"}]})
+            conn.closed_by_client = True
+            conn.drop()
+
+        monkeypatch.setattr(FakeConnection, "close", close_with_the_reply_in_flight)
+        server = FakeServer()
+        server.auth_delay = 60
+        server.handler = lambda task, conn: conn.deliver(
+            {"data": [{"taskUUID": task["taskUUID"], "status": "processing"}]},
+        )
+        transport = _transport(server)
+        connecting = asyncio.create_task(transport.connect())
+        await _wait_for(lambda: server.log == ["s1:auth"])
+
+        await transport.disconnect()
+
+        with pytest.raises(RunwareError):
+            await connecting
+        assert not transport.is_connected
+        server.auth_delay = 0
+        await transport.connect()
+        frames: list[Any] = []
+        transport.subscribe_to_task("t1", frames.append)
+        await transport.send_request({"taskType": "getResponse", "taskUUID": "t1"})
+        await _wait_for(lambda: len(frames) == 1)
         await transport.disconnect()
 
 
@@ -712,4 +791,67 @@ class TestTimeoutsOverWebSocket:
         assert "ACK not received for task t1" in str(exc_info.value)
         assert exc_info.value.retryable is False
         assert "getResponse for t1" in str(exc_info.value)
+        await client.close()
+
+    async def test_a_sync_task_that_timed_out_after_part_of_its_results_may_still_be_running(self) -> None:
+        server = FakeServer()
+        server.handler = lambda task, conn: conn.deliver(_success(task["taskUUID"]))
+        client = _client(server)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await client.run(
+                {**IMAGE_PARAMS, "taskUUID": "partial-1", "deliveryMethod": "sync", "numberResults": 2},
+                RunOptions(timeout=100),
+            )
+
+        assert exc_info.value.code == "timeout"
+        assert exc_info.value.retryable is False
+        assert "getTaskDetails for partial-1" in str(exc_info.value)
+        await client.close()
+
+    async def test_a_sync_request_held_through_an_outage_never_ran(self) -> None:
+        server = FakeServer()
+        client = _client(server, retry_delay=200)
+        await client.connect()
+        assert client._ws_transport is not None
+        transport = client._ws_transport
+        server.down = True
+        server.drop()
+        await _wait_until_dropped(transport)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await client.run(
+                {**IMAGE_PARAMS, "taskUUID": "held-1", "deliveryMethod": "sync"}, RunOptions(timeout=100),
+            )
+
+        assert server.received == []
+        assert exc_info.value.code == "timeout"
+        assert exc_info.value.retryable is True
+        assert "timed out after 0.1s waiting for the connection, and was never sent" in str(exc_info.value)
+        assert "may still be running" not in str(exc_info.value)
+        server.down = False
+        await client.close()
+
+    async def test_an_async_request_held_through_an_outage_never_ran(
+        self, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        monkeypatch.setattr("runware.client._ACK_TIMEOUT_SECONDS", 0.3, raising=False)
+        server = FakeServer()
+        client = _client(server, retry_delay=200, poll_timeout=500)
+        await client.connect()
+        assert client._ws_transport is not None
+        transport = client._ws_transport
+        server.down = True
+        server.drop()
+        await _wait_until_dropped(transport)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await asyncio.wait_for(client.run({**IMAGE_PARAMS, "taskUUID": "held-2"}), timeout=10)
+
+        assert server.received == []
+        assert exc_info.value.code == "timeout"
+        assert exc_info.value.retryable is True
+        assert re.search(r"after 0\.[6-9]s waiting for the connection, and was never sent", str(exc_info.value))
+        assert "may still be running" not in str(exc_info.value)
+        server.down = False
         await client.close()

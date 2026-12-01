@@ -9,6 +9,7 @@ never runs it twice. A task that certainly did not run keeps its own flag.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from typing import Any, cast
 
@@ -215,6 +216,29 @@ class TestATaskCutOffByTheConnection:
         assert error.retryable is False
         assert "getResponse for ws7" in str(error)
         server.down = False
+        await client.close()
+
+    @pytest.mark.asyncio
+    async def test_an_acknowledged_async_task_whose_held_poll_met_a_rejected_key_may_be_running(self) -> None:
+        server = FakeServer()
+        _acknowledge(server, polls="processing")
+        client = _client(server, retry_delay=3000)
+        await client.connect()
+        running = asyncio.create_task(client.run({**IMAGE_PARAMS, "taskUUID": "acked-1"}))
+        await _wait_for(lambda: server.sent_on("getResponse") != [])
+        server.down = True
+        server.drop()
+        await asyncio.sleep(1.3)
+        server.down = False
+        server.reject_key = True
+        with contextlib.suppress(RunwareError):
+            await client.connect()
+
+        error = await _failure(running)
+
+        assert error.code == "auth"
+        assert error.retryable is False
+        assert "getResponse for acked-1" in str(error)
         await client.close()
 
     @pytest.mark.asyncio
