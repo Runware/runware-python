@@ -353,6 +353,44 @@ class TestATaskThatCanBeSentAgain:
         assert str(error) == "slow down"
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("status", "body"),
+        [
+            (400, {"errors": [{"code": "invalidWidth", "message": "Invalid width", "parameter": "width"}]}),
+            (402, {"errors": [{"code": "insufficientCredits", "message": "Not enough credits"}]}),
+        ],
+    )
+    async def test_an_async_submission_the_api_turned_down_is_reported_as_it_is(
+        self, status: int, body: dict[str, Any],
+    ) -> None:
+        session = _session(_reply(status, body))
+
+        error = await _failure(_transport(session, retry_delay=0).send_request([ASYNC_TASK]))
+
+        assert session.count("POST", URL) == 1
+        assert str(error) == body["errors"][0]["message"]
+        assert error.task_uuid is None
+
+    @pytest.mark.asyncio
+    async def test_an_async_submission_may_be_running_after_a_500_whose_resends_failed(self) -> None:
+        refused = _reply(429, {"errors": [{"code": "rateLimitExceeded", "message": "slow down"}]})
+        session = _session(_reply(500, None), refused)
+
+        error = await _failure(_transport(session, retry_delay=0).send_request([ASYNC_TASK]))
+
+        assert error.retryable is False
+        assert "getResponse for a1" in str(error)
+
+    @pytest.mark.asyncio
+    async def test_an_async_submission_cloudflare_could_not_deliver_stays_retryable(self) -> None:
+        session = _session(_reply(521, None))
+
+        error = await _failure(_transport(session, retry_delay=0).send_request([ASYNC_TASK]))
+
+        assert session.count("POST", URL) == 4
+        assert "may still be running" not in str(error)
+
+    @pytest.mark.asyncio
     async def test_a_read_that_failed_every_time_stays_retryable(self) -> None:
         refused = _reply(429, {"errors": [{"code": "rateLimitExceeded", "message": "slow down"}]})
         session = _session(_timed_out(), refused)

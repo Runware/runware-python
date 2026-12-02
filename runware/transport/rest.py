@@ -51,6 +51,16 @@ def _was_refused(error: BaseException) -> bool:
     )
 
 
+def _was_turned_down(error: BaseException) -> bool:
+    # The API answered with a 4xx, so the task did not run: a refused or invalid
+    # request, missing credits or flagged content.
+    return (
+        is_runware_error(error)
+        and error.status_code is not None
+        and 400 <= error.status_code < 500
+    )
+
+
 def _never_reached_server(error: BaseException) -> bool:
     # Failed to connect, so nothing was sent.
     return isinstance(error, aiohttp.ClientConnectorError)
@@ -167,7 +177,7 @@ class RestTransport:
                     url, payload, per_request_timeout, cancel_event, resent=may_have_arrived,
                 )
             except BaseException as error:
-                if not _was_refused(error) and not _never_reached_server(error):
+                if not (_was_refused(error) or _was_turned_down(error) or _never_reached_server(error)):
                     may_have_arrived = True
                 raise
 
