@@ -79,7 +79,7 @@ It runs the async client on an event loop of its own in a background thread, so 
 
 ### One method for everything
 
-Every inference task goes through `.run()`. The SDK determines the task type from the model's AIR identifier:
+Every inference task goes through `.run()`, or through `.submit()` and `.result()` when you [collect it later](#submit-now-collect-later). The SDK determines the task type from the model's AIR identifier:
 
 ```python
 # Image generation

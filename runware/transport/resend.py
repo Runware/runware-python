@@ -45,8 +45,8 @@ def can_resend(task: LoosePayload) -> bool:
     return task.get("taskType") in _READ_ONLY_TASK_TYPES or is_deduped_async_submission(task)
 
 
-# Task types the server records for `getTaskDetails` (nexus
-# `TaskEventLogger::isInferenceTask`). Any other type answers `taskNotFound`.
+# Task types the server records for `getTaskDetails`. Any other type answers
+# `taskNotFound`.
 _DETAILS_TASK_TYPES = frozenset({
     "imageInference",
     "3dInference",
