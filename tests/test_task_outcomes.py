@@ -18,7 +18,6 @@ import aiohttp
 import pytest
 
 from runware import RunOptions, RuntimeDependencies, Runware, RunwareError
-from runware.errors import create_runware_error
 
 from ._mocks import MockResponse, MockSession
 from .test_ws_reconnect import IMAGE_PARAMS, FakeConnection, FakeServer, _client, _wait_for
@@ -328,27 +327,6 @@ class _ReplyLostThen(MockSession):
             return MockResponse(status=200, exception=aiohttp.ServerDisconnectedError())
         reads = self.calls.count("getTaskDetails")
         return self._answers[min(reads, len(self._answers)) - 1](task["taskUUID"])
-
-
-@pytest.fixture
-def fake_clock(monkeypatch: pytest.MonkeyPatch) -> dict[str, float]:
-    """Runs the client's waits on a clock that moves only when it sleeps."""
-    clock = {"now": 1000.0}
-
-    class _Time:
-        @staticmethod
-        def monotonic() -> float:
-            return clock["now"]
-
-    async def sleep(seconds: float, cancel_event: asyncio.Event | None) -> None:
-        if cancel_event is not None and cancel_event.is_set():
-            raise create_runware_error("aborted", "Request aborted during polling")
-        clock["now"] += seconds
-        await asyncio.sleep(0)
-
-    monkeypatch.setattr("runware.client.time", _Time)
-    monkeypatch.setattr("runware.client._interruptible_sleep", sleep)
-    return clock
 
 
 _SYNC_IMAGE: dict[str, Any] = {**IMAGE_PARAMS, "deliveryMethod": "sync"}

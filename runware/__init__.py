@@ -21,6 +21,7 @@ Options & config:
     TransportType              — "websocket" or "rest"
     RetryStrategy              — "linear" or "exponential"
     RunOptions                 — per-call options for client.run()
+    SubmittedTask              — what client.submit() returns, for client.result()
     StreamOptions              — per-call options for client.stream()
     RuntimeDependencies        — inject custom aiohttp session / WS connect
     WebSocketConnectFactory    — type alias for the WS connect callable
@@ -104,6 +105,7 @@ from .types.sdk import (
     RuntimeDependencies,
     SDKConfig,
     StreamOptions,
+    SubmittedTask,
     TransportType,
     WebSocketConnectFactory,
 )
@@ -271,6 +273,7 @@ __all__ = [
     "SDKConfig",
     "ServerlessTask",
     "StreamOptions",
+    "SubmittedTask",
     "SyncContentClient",
     "SyncRunware",
     "SyncTextStream",

@@ -197,6 +197,28 @@ class TestHoldAndResend:
         ]
         await transport.disconnect()
 
+    async def test_sends_a_task_again_until_its_last_subscriber_leaves(self) -> None:
+        server = FakeServer()
+        transport = _transport(server)
+        await transport.connect()
+
+        def first(_frame: Any) -> None: ...
+        def second(_frame: Any) -> None: ...
+
+        transport.subscribe_to_task("t1", first)
+        transport.subscribe_to_task("t1", second)
+        await transport.send_request({"taskType": "getResponse", "taskUUID": "t1"})
+        transport.unsubscribe_from_task("t1", first)
+        server.drop()
+        await _wait_for(lambda: server.sent_on("getResponse") == [1, 2])
+
+        transport.unsubscribe_from_task("t1", second)
+        server.drop()
+        await _wait_for(lambda: len(server.sockets) == 3 and transport.is_connected)
+        await asyncio.sleep(0.05)
+        assert server.sent_on("getResponse") == [1, 2]
+        await transport.disconnect()
+
     async def test_sends_an_unanswered_get_response_again(self) -> None:
         server = FakeServer()
         server.handler = lambda task, conn: None if conn.id == 1 else conn.deliver(

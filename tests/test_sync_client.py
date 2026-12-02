@@ -11,6 +11,7 @@ import asyncio
 import gc
 import inspect
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -18,7 +19,7 @@ import time
 import types
 import typing
 import warnings
-from collections.abc import AsyncGenerator, Callable, Coroutine
+from collections.abc import AsyncGenerator, Callable, Coroutine, Iterator
 from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Any, cast
 
@@ -114,9 +115,10 @@ class TestSurface:
                 expected = expected.replace("-> 'TextStream'", "-> 'SyncTextStream'")
             assert _signature(blocking[name]) == expected, name
 
-    def test_has_every_overload_of_run(self) -> None:
-        asynchronous = [_signature(o) for o in typing.get_overloads(Runware.run)]
-        blocking = [_signature(o) for o in typing.get_overloads(SyncRunware.run)]
+    @pytest.mark.parametrize("name", ["run", "submit", "result"])
+    def test_has_every_overload(self, name: str) -> None:
+        asynchronous = [_signature(o) for o in typing.get_overloads(getattr(Runware, name))]
+        blocking = [_signature(o) for o in typing.get_overloads(getattr(SyncRunware, name))]
         assert len(asynchronous) > 1
         assert blocking == asynchronous
 
@@ -210,7 +212,7 @@ class TestRefusals:
                     _ = getattr(client, name)(*positional, **keyword)
                 assert refused.value.code == "validation", name
                 checked.append(name)
-        assert len(checked) == 11
+        assert len(checked) == 13
 
     def test_refuses_an_aiohttp_session(self) -> None:
         async def construct() -> None:
@@ -377,7 +379,11 @@ class _SseSession:
 
 
 class _StalledContent:
+    def __init__(self, reading: threading.Event) -> None:
+        self._reading = reading
+
     async def _never(self) -> bytes:
+        self._reading.set()
         await asyncio.sleep(60)
         return b""
 
@@ -392,17 +398,49 @@ class _StalledContent:
 
 
 class _StalledSseResponse(_SseResponse):
-    def __init__(self) -> None:
+    def __init__(self, reading: threading.Event) -> None:
         super().__init__([])
-        self.content = cast(_SseContent, cast(object, _StalledContent()))
+        self.content = cast(_SseContent, cast(object, _StalledContent(reading)))
 
 
 class _StalledSseSession(_SseSession):
-    def __init__(self) -> None:
+    """Answers a stream that never sends anything, and sets ``reading`` once it is read."""
+
+    def __init__(self, reading: threading.Event) -> None:
         super().__init__([])
+        self.reading = reading
 
     def post(self, *_args: object, **_kwargs: object) -> _SseResponse:
-        return _StalledSseResponse()
+        return _StalledSseResponse(self.reading)
+
+
+@pytest.fixture
+def ctrl_c() -> Iterator[None]:
+    """
+    Lets Ctrl-C reach the test. A process a shell starts in the background
+    ignores SIGINT, and then ``_thread.interrupt_main`` does nothing.
+    """
+    previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+    yield
+    _ = signal.signal(signal.SIGINT, previous)
+
+
+def _interrupt_once(waiting: threading.Event) -> dict[str, float]:
+    """
+    Presses Ctrl-C once ``waiting`` is set, which the call sets from the loop
+    thread when it is under way. A fixed delay could fire before the main
+    thread has started to wait.
+    """
+    pressed: dict[str, float] = {}
+
+    def press() -> None:
+        if waiting.wait(10):
+            time.sleep(0.2)
+            pressed["at"] = time.monotonic()
+            _thread.interrupt_main()
+
+    threading.Thread(target=press, daemon=True).start()
+    return pressed
 
 
 SSE = [
@@ -444,11 +482,12 @@ class TestStream:
                 received.extend(stream.text_stream)
         assert received == ["Hel"]
 
+    @pytest.mark.usefixtures("ctrl_c")
     def test_ctrl_c_stops_the_stream_request(self) -> None:
-        with _rest(_StalledSseSession()) as client:
+        reading = threading.Event()
+        with _rest(_StalledSseSession(reading)) as client:
             stream = client.stream(TEXT)
-            timer = threading.Timer(0.3, _thread.interrupt_main)
-            timer.start()
+            _ = _interrupt_once(reading)
             with pytest.raises(KeyboardInterrupt):
                 _ = stream.text()
 
@@ -829,10 +868,13 @@ class TestLifetime:
 
 
 class TestWaiting:
+    @pytest.mark.usefixtures("ctrl_c")
     def test_ctrl_c_cancels_the_call_on_the_loop(self) -> None:
+        running = threading.Event()
         cancelled = threading.Event()
 
         async def slow() -> None:
+            running.set()
             try:
                 await asyncio.sleep(60)
             except asyncio.CancelledError:
@@ -840,12 +882,10 @@ class TestWaiting:
                 raise
 
         with _rest(MockSession()) as client:
-            timer = threading.Timer(0.3, _thread.interrupt_main)
-            started = time.monotonic()
-            timer.start()
+            pressed = _interrupt_once(running)
             with pytest.raises(KeyboardInterrupt):
                 _call(client)(slow())
-            assert time.monotonic() - started < 1.5
+            assert time.monotonic() - pressed["at"] < 1
             assert cancelled.wait(5)
 
     def test_a_timeout_error_from_the_call_is_raised_not_waited_on(self) -> None:

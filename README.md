@@ -263,11 +263,36 @@ async with Runware() as client:
     )
 ```
 
+## Submit now, collect later
+
+`run()` waits for the results. To send a task and collect it later, from the same process or another, split it in two. `submit()` returns once the API has accepted the task, so a refused request fails there, and `result()` waits for its results as `run()` does:
+
+```python
+task = await client.submit({
+    "model": "google:3@3",
+    "positivePrompt": "Ocean waves at sunset",
+    "width": 1280,
+    "height": 720,
+    "duration": 8,
+})
+print(task.task_uuid)  # keep it to collect the task later
+
+videos = await client.result(task)
+```
+
+`task` is a `SubmittedTask` (`task_uuid`, `task_type`, `number_results`), and its type carries the result type. Another process waits for the same task with the taskUUID alone, and gets every result even without `number_results`:
+
+```python
+videos = await client.result(task_uuid)
+```
+
+A `cancel_event` or `timeout` on `result()` stops the wait, not the task, so a later `result()` picks it up again. A taskUUID the API has no record of fails with a `notFound` error after 30 seconds. To be told when the task finishes instead of waiting, put a `webhookURL` in the params. The task runs, and is billed, whether or not anything waits for it. `SyncRunware` has both methods without `await`.
+
 ## Cancellation
 
 Pass an `asyncio.Event` and `.set()` it to cancel mid-flight. Works for `run()` and `stream()`, on both transports.
 
-> **Heads-up:** cancel is client-side only. The server keeps processing the task and **you will be billed for it**. Cancelling just stops the SDK from waiting for the result.
+> **Heads-up:** cancel is client-side only. The server keeps processing the task and **you will be billed for it**. Cancelling just stops the SDK from waiting for the result. The error carries the task's `task_uuid`, so `client.result(error.task_uuid)` can still collect it (see [Submit now, collect later](#submit-now-collect-later)).
 
 ```python
 import asyncio
@@ -576,8 +601,8 @@ account = await client.account_management({"operation": "getDetails"})
 # Retrieve a previously executed task
 archived = await client.get_task_details({"taskUUID": "abc-123"})
 
-# Poll for an async task result (used internally by run() — rarely needed directly)
-result = await client.get_response({"taskUUID": "abc-123"})
+# Read where an async task stands right now: one row per result, with its status
+rows = await client.get_response({"taskUUID": "abc-123"})
 
 # Upload a custom model
 await client.model_upload({
@@ -588,7 +613,7 @@ await client.model_upload({
 })
 ```
 
-`get_task_details` vs `get_response`: use `get_task_details` for "look up something I ran before" — it queries the task archive. `get_response` is the polling mechanism the SDK uses internally during async `.run()`; you generally don't need to call it directly.
+`get_task_details` vs `get_response`: use `get_task_details` for "look up something I ran before" — it queries the task archive. `get_response` reads where an async task stands right now, one row per result with its `status`. To wait for the results, use `result()` (see [Submit now, collect later](#submit-now-collect-later)).
 
 ## Serverless apps
 

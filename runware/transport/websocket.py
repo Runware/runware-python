@@ -10,7 +10,7 @@ Lifecycle:
     receive task that dispatches incoming frames to per-taskUUID callbacks.
   - `send_request()` writes a JSON-encoded task batch to the open socket.
   - `subscribe_to_task(uuid, cb)` registers a callback fired for every frame
-    that mentions that taskUUID. `unsubscribe_from_task(uuid)` removes it.
+    that mentions that taskUUID, several per task. `unsubscribe_from_task(uuid, cb)` removes one.
   - `disconnect()` stops reconnect attempts and closes the socket cleanly.
 """
 
@@ -66,7 +66,9 @@ class WebSocketTransport:
         self._receive_task: asyncio.Task[None] | None = None
         self._heartbeat_task: asyncio.Task[None] | None = None
         self._background_tasks: set[asyncio.Task[None]] = set()
-        self._task_callbacks: dict[str, ResponseCallback] = {}
+        # A task can have several, since two waits on one task each read its frames.
+        # Each value is a dict used as an ordered set of callbacks.
+        self._task_callbacks: dict[str, dict[ResponseCallback, None]] = {}
         self._in_flight: dict[str, _InFlightRequest] = {}
         self._connected: bool = False
         self._connected_at: float | None = None
@@ -127,16 +129,16 @@ class WebSocketTransport:
         run. One that was sent, or is being polled after its ACK (its taskUUID
         then carries a getResponse), may be running.
         """
-        for task_uuid, cb in list(self._task_callbacks.items()):
+        for task_uuid in list(self._task_callbacks):
             request = self._in_flight.get(task_uuid)
             if request is not None and not request.sent:
-                self._safe_call(cb, {"error": [{"code": code, "message": message, "taskUUID": task_uuid}]})
+                self._notify(task_uuid, {"error": [{"code": code, "message": message, "taskUUID": task_uuid}]})
                 continue
             polled = request is None or request.task.get("taskType") == "getResponse"
             task: LoosePayload = (
                 {"taskUUID": task_uuid, "deliveryMethod": "async"} if polled or request is None else request.task
             )
-            self._safe_call(cb, {"error": [{
+            self._notify(task_uuid, {"error": [{
                 "code": code,
                 "message": f"{message}. {may_still_run_note([task])}",
                 "taskUUID": task_uuid,
@@ -172,9 +174,15 @@ class WebSocketTransport:
         await self._send(payload)
 
     def subscribe_to_task(self, task_uuid: str, callback: ResponseCallback) -> None:
-        self._task_callbacks[task_uuid] = callback
+        self._task_callbacks.setdefault(task_uuid, {})[callback] = None
 
-    def unsubscribe_from_task(self, task_uuid: str) -> None:
+    def unsubscribe_from_task(self, task_uuid: str, callback: ResponseCallback | None = None) -> None:
+        """Without a callback, every subscriber of the task goes."""
+        callbacks = self._task_callbacks.get(task_uuid)
+        if callback is not None and callbacks is not None:
+            _ = callbacks.pop(callback, None)
+            if callbacks:
+                return
         self._task_callbacks.pop(task_uuid, None)
         self._in_flight.pop(task_uuid, None)
 
@@ -221,17 +229,15 @@ class WebSocketTransport:
         for task_uuid, request in list(self._in_flight.items()):
             if request.sent and not can_resend(request.task):
                 del self._in_flight[task_uuid]
-                cb = self._task_callbacks.get(task_uuid)
-                if cb is not None:
-                    self._safe_call(cb, {"error": [{
-                        "code": "connectionLost",
-                        "message": (
-                            "Connection lost before the response arrived. "
-                            + may_still_run_note([request.task])
-                        ),
-                        "taskUUID": task_uuid,
-                        "retryable": False,
-                    }]})
+                _ = self._notify(task_uuid, {"error": [{
+                    "code": "connectionLost",
+                    "message": (
+                        "Connection lost before the response arrived. "
+                        + may_still_run_note([request.task])
+                    ),
+                    "taskUUID": task_uuid,
+                    "retryable": False,
+                }]})
                 continue
             age = time.monotonic() - request.sent_at
             if (
@@ -461,6 +467,14 @@ class WebSocketTransport:
         except Exception as exc:
             self._log.error(f"task callback raised in dispatch: {exc}")
 
+    def _notify(self, task_uuid: str, frame: WsResponse) -> bool:
+        callbacks = self._task_callbacks.get(task_uuid)
+        if not callbacks:
+            return False
+        for callback in list(callbacks):
+            self._safe_call(callback, frame)
+        return True
+
     def _dispatch(self, frame: LoosePayload) -> None:
         raw_errors = frame.get("errors") or frame.get("error")
         if raw_errors:
@@ -480,8 +494,7 @@ class WebSocketTransport:
             delivered = False
             for task_uuid, errs in by_task.items():
                 request = self._in_flight.pop(task_uuid, None)
-                cb = self._task_callbacks.get(task_uuid)
-                if cb is None:
+                if task_uuid not in self._task_callbacks:
                     continue
                 delivered = True
                 if (
@@ -494,13 +507,13 @@ class WebSocketTransport:
                         "taskType": request.task.get("taskType"),
                         "taskUUID": task_uuid,
                     }
-                    self._safe_call(cb, {"data": [ack_item]})
+                    _ = self._notify(task_uuid, {"data": [ack_item]})
                 else:
-                    self._safe_call(cb, {"error": errs})
+                    _ = self._notify(task_uuid, {"error": errs})
             if unrouted or not delivered:
                 self._log.error("Unroutable WebSocket error", errors_list)
-                for cb in self._task_callbacks.values():
-                    self._safe_call(cb, {"error": errors_list})
+                for task_uuid in list(self._task_callbacks):
+                    _ = self._notify(task_uuid, {"error": errors_list})
             return
 
         data = frame.get("data")
@@ -526,10 +539,7 @@ class WebSocketTransport:
 
         for task_uuid, items in items_by_task.items():
             self._in_flight.pop(task_uuid, None)
-            cb = self._task_callbacks.get(task_uuid)
-            if cb is not None:
-                self._safe_call(cb, {"data": items})
-            else:
+            if not self._notify(task_uuid, {"data": items}):
                 self._log.warn(f"No callback for taskUUID: {task_uuid}")
 
     async def _heartbeat_loop(self) -> None:

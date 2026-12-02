@@ -26,7 +26,7 @@ from .transport.resend import (
 )
 from .transport.rest import RestTransport
 from .transport.websocket import WebSocketTransport
-from .types.sdk import LoosePayload, RunOptions, SDKConfig, StreamOptions
+from .types.sdk import LoosePayload, RunOptions, SDKConfig, StreamOptions, SubmittedTask
 from .types.serverless import GetTaskOptions, InvokeOptions, ServerlessTask
 from .types.task_map import (
     AccountManagementParams,
@@ -123,6 +123,10 @@ _ACK_TIMEOUT_SECONDS = 30.0
 # the store it reads, about 5 s (nexus flushes events every 5 s). Much longer
 # than that, the task most likely never arrived.
 _RECOVERY_NOT_FOUND_SECONDS = 30.0
+# getResponse answers a taskUUID it has no record of with a row of its own
+# type, processing, for as long as it is asked. A task it knows shows its own
+# type within a second of its ACK, so one unknown for this long is not coming.
+_UNKNOWN_TASK_SECONDS = 30.0
 
 class Runware:
     """Async Runware client. Use as a context manager or call `close()` manually."""
@@ -341,29 +345,13 @@ class Runware:
         options: RunOptions | None = None,
     ) -> list[dict[str, Any]]:  # pyright: ignore[reportExplicitAny]
         """Run an inference task."""
-        params = await self._normalize_model_param(params)
-        task_type = await self._resolve_task_type(params)
-        task_uuid = str(params.get("taskUUID") or uuid.uuid4())
-        try:
-            expected_count = max(int(params.get("numberResults") or 1), 1)
-        except (ValueError, TypeError):
-            expected_count = 1
         # Default to 'async' on both transports, matching the TS SDK. Users
         # can opt into 'sync' explicitly for wire-level single-roundtrip delivery
         # (server holds the response open instead of ACK + polling).
-        delivery_method = params.get("deliveryMethod") or "async"
-
-        # Pass-through of user-supplied params: values are inherently Any
-        # because the request shape is per-taskType. Server-side schemas
-        # and the optional `validate=True` path do the actual checking.
-        wire_task: LoosePayload = {
-            k: v
-            for k, v in params.items()  # pyright: ignore[reportAny]
-            if k not in ("taskType", "taskUUID")
-        }
-        wire_task["taskType"] = task_type
-        wire_task["taskUUID"] = task_uuid
-        wire_task["deliveryMethod"] = delivery_method
+        delivery_method = cast(str, params.get("deliveryMethod") or "async")
+        wire_task, expected_count = await self._wire_task(params, delivery_method)
+        task_type = cast(str, wire_task["taskType"])
+        task_uuid = cast(str, wire_task["taskUUID"])
 
         await self._maybe_validate([wire_task], options)
 
@@ -390,9 +378,235 @@ class Runware:
                 options=options,
             )
         except RunwareError as error:
+            error.task_uuid = task_uuid
             if not is_reply_lost(error) or not can_recover(wire_task):
                 raise
             return await self._recover_sync_task(wire_task, error, deadline, options)
+
+    async def _wire_task(
+        self,
+        params: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+        delivery_method: str,
+    ) -> tuple[LoosePayload, int]:
+        """The task as sent, and how many results it asks for."""
+        params = await self._normalize_model_param(params)
+        task_type = await self._resolve_task_type(params)
+        try:
+            expected_count = max(int(params.get("numberResults") or 1), 1)
+        except (ValueError, TypeError):
+            expected_count = 1
+        # Pass-through of user-supplied params: values are inherently Any
+        # because the request shape is per-taskType. Server-side schemas
+        # and the optional `validate=True` path do the actual checking.
+        wire_task: LoosePayload = {
+            k: v
+            for k, v in params.items()  # pyright: ignore[reportAny]
+            if k not in ("taskType", "taskUUID")
+        }
+        wire_task["taskType"] = task_type
+        wire_task["taskUUID"] = str(params.get("taskUUID") or uuid.uuid4())
+        wire_task["deliveryMethod"] = delivery_method
+        return wire_task, expected_count
+
+    @overload
+    async def submit(
+        self,
+        params: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
+
+    # Modalities (5)
+    @overload
+    async def submit(
+        self,
+        params: ImageInferenceParams | RoutedImageInferenceParams | ImageInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ImageInferenceResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: VideoInferenceParams | RoutedVideoInferenceParams | VideoInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[VideoInferenceResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: AudioInferenceParams | RoutedAudioInferenceParams | AudioInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[AudioInferenceResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: TextInferenceParams | RoutedTextInferenceParams | TextInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[TextInferenceResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: ThreeDInferenceParams | RoutedThreeDInferenceParams | ThreeDInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ThreeDInferenceResult]: ...
+
+    # Operations — slug variants collapse to one canonical Result per taskType.
+    @overload
+    async def submit(
+        self,
+        params: (
+            CaptionParams
+            | CaptionImageParams
+            | CaptionVideoParams
+            | RoutedCaptionParams
+            | CaptionModelParams
+        ),
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[CaptionResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: (
+            UpscaleParams
+            | UpscaleImageParams
+            | UpscaleVideoParams
+            | RoutedUpscaleParams
+            | UpscaleModelParams
+        ),
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[UpscaleResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: (
+            RemoveBackgroundParams
+            | RemoveBackgroundImageParams
+            | RemoveBackgroundVideoParams
+            | RoutedRemoveBackgroundParams
+            | RemoveBackgroundModelParams
+        ),
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[RemoveBackgroundResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: MaskingParams | RoutedImageMaskingParams | ImageMaskingModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ImageMaskingResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: ControlnetPreprocessParams | RoutedControlNetPreprocessParams | ControlNetPreprocessModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ControlNetPreprocessResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: PromptEnhanceParams | RoutedPromptEnhanceParams | PromptEnhanceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[PromptEnhanceResult]: ...
+    @overload
+    async def submit(
+        self,
+        params: VectorizeParams | RoutedVectorizeParams | VectorizeModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[VectorizeResult]: ...
+    @overload
+    async def submit(
+        self, params: TrainingParams | TrainingModelParams, options: RunOptions | None = None,
+    ) -> SubmittedTask[TrainingResult]: ...
+    @overload
+    async def submit(
+        self, params: ToolsModelParams, options: RunOptions | None = None,
+    ) -> SubmittedTask[ToolsResult]: ...
+
+    async def submit(  # pyright: ignore[reportInconsistentOverload]
+        self,
+        params: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[dict[str, Any]]:  # pyright: ignore[reportExplicitAny]
+        """
+        Send an inference task and return once the API has accepted it,
+        without waiting for its results. Pass what it returns to ``result()``.
+        The task runs, and is billed, whether or not anything waits for it.
+
+            task = await client.submit({"model": "...", "positivePrompt": "..."})
+            videos = await client.result(task)
+        """
+        if params.get("deliveryMethod") not in (None, "async"):
+            raise create_runware_error(
+                "unsupportedDeliveryMethod",
+                "submit() sends an async task. Leave deliveryMethod unset, or use run() for sync delivery.",
+            )
+        wire_task, expected_count = await self._wire_task(params, "async")
+        await self._maybe_validate([wire_task], options)
+        task_uuid = cast(str, wire_task["taskUUID"])
+        try:
+            if self._ws_transport is not None:
+                _ = await self._ws_submit(
+                    wire_task=wire_task,
+                    task_uuid=task_uuid,
+                    poll_timeout_seconds=self._poll_timeout_seconds(options),
+                    options=options,
+                )
+            else:
+                _ = await self._rest_send(wire_task, options)
+        except RunwareError as error:
+            error.task_uuid = task_uuid
+            raise
+        return SubmittedTask(
+            task_uuid=task_uuid,
+            task_type=cast(str, wire_task["taskType"]),
+            number_results=expected_count,
+        )
+
+    @overload
+    async def result(
+        self, task: SubmittedTask[_R], options: RunOptions | None = None,
+    ) -> list[_R]: ...
+    @overload
+    async def result(
+        self, task: str, options: RunOptions | None = None,
+    ) -> list[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
+
+    async def result(
+        self,
+        task: SubmittedTask[Any] | str,  # pyright: ignore[reportExplicitAny]
+        options: RunOptions | None = None,
+    ) -> list[Any]:  # pyright: ignore[reportExplicitAny]
+        """
+        Wait for every result of a submitted task, as ``run()`` does. Takes what
+        ``submit()`` returned, or the taskUUID of a task submitted elsewhere. A
+        ``cancel_event`` or ``timeout`` stops the wait, not the task, so a later
+        call can wait for it again.
+        """
+        if isinstance(task, str):
+            # A bare taskUUID has no taskType, and its errors link to the polling docs.
+            wire_task: LoosePayload = {"taskType": "getResponse", "taskUUID": task}
+            expected_count = 1
+        else:
+            wire_task = {"taskType": task.task_type, "taskUUID": task.task_uuid}
+            expected_count = max(task.number_results, 1)
+        try:
+            if self._ws_transport is not None:
+                return await self._ws_poll(
+                    wire_task=wire_task,
+                    expected_count=expected_count,
+                    initial_items=[],
+                    poll_timeout_seconds=self._poll_timeout_seconds(options),
+                    options=options,
+                )
+            return await self._poll_rest(
+                task_type=cast(str, wire_task["taskType"]),
+                task_uuid=cast(str, wire_task["taskUUID"]),
+                expected_count=expected_count,
+                initial_response=None,
+                options=options,
+            )
+        except RunwareError as error:
+            # An abort stops the wait, not the task, so the error names the task to wait for again.
+            error.task_uuid = cast(str, wire_task["taskUUID"])
+            raise
+
+    def _poll_timeout_seconds(self, options: RunOptions | None) -> float:
+        return ((options.timeout if options else None) or self._config.poll_timeout) / 1000.0
 
     async def stream(
         self,
@@ -489,6 +703,10 @@ class Runware:
     async def get_response(
         self, params: GetResponseParams, options: RunOptions | None = None,
     ) -> list[GetResponseResult]:
+        """
+        Read the state of an async task once: one row per result, each with its
+        ``status``. ``result()`` waits until they are all done.
+        """
         return cast(
             list[GetResponseResult],
             await self._utility("getResponse", dict(params), options),
@@ -758,7 +976,7 @@ class Runware:
         finally:
             _ = sleeping.cancel()
             _ = waking.cancel()
-            self._ws_transport.unsubscribe_from_task(task_uuid)
+            self._ws_transport.unsubscribe_from_task(task_uuid, wake)
 
     async def _read_task_details(
         self,
@@ -803,11 +1021,7 @@ class Runware:
     ) -> list[LoosePayload]:
         if self._rest_transport is None:
             raise RuntimeError("REST transport unavailable on a REST-selected code path")
-        request_options = RequestOptions(
-            timeout=options.timeout if options else None,
-            cancel_event=options.cancel_event if options else None,
-        )
-        response = await self._rest_transport.send_request(wire_task, request_options)
+        response = await self._rest_send(wire_task, options)
 
         if delivery_method == "sync":
             items = _extract_items(response)
@@ -844,6 +1058,15 @@ class Runware:
             options=options,
         )
 
+    async def _rest_send(self, wire_task: LoosePayload, options: RunOptions | None) -> WireFrame:
+        if self._rest_transport is None:
+            raise RuntimeError("REST transport unavailable on a REST-selected code path")
+        request_options = RequestOptions(
+            timeout=options.timeout if options else None,
+            cancel_event=options.cancel_event if options else None,
+        )
+        return await self._rest_transport.send_request(wire_task, request_options)
+
     async def _poll_rest(
         self,
         *,
@@ -862,7 +1085,7 @@ class Runware:
 
         collector = _AsyncCollector(expected_count, options)
         if initial_response is not None:
-            collector.ingest(_extract_items(initial_response))
+            collector.ingest(_extract_items(initial_response), state=True)
             _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
             if collector.done():
                 return collector.sorted_results()
@@ -914,10 +1137,12 @@ class Runware:
                         error, [{"taskType": task_type, "taskUUID": task_uuid}], "getResponse",
                     )
                 raise
-            collector.ingest(_extract_items(poll_response))
+            items = _extract_items(poll_response)
+            collector.ingest(items, state=True)
             _maybe_raise_item_errors(
                 collector, task_type=task_type, task_uuid=task_uuid
             )
+            _raise_if_unknown_task(items, task_uuid, start)
             poll_number += 1
             delay = _next_poll_delay(poll_number, delay)
 
@@ -968,27 +1193,42 @@ class Runware:
         poll_timeout_seconds: float,
         options: RunOptions | None,
     ) -> list[LoosePayload]:
-        """
-        Two-phase WS async: subscribe, send original task, wait for ACK, then
-        poll getResponse over the same socket until each expected item arrives.
+        ack_items = await self._ws_submit(
+            wire_task=wire_task,
+            task_uuid=task_uuid,
+            poll_timeout_seconds=poll_timeout_seconds,
+            options=options,
+        )
+        return await self._ws_poll(
+            wire_task=wire_task,
+            expected_count=expected_count,
+            initial_items=ack_items,
+            poll_timeout_seconds=poll_timeout_seconds,
+            options=options,
+        )
 
-        Both the original task's ACK frame and subsequent getResponse poll
-        responses arrive on the same subscription (keyed by the original
-        taskUUID, which getResponse echoes back).
+    async def _ws_submit(
+        self,
+        *,
+        wire_task: LoosePayload,
+        task_uuid: str,
+        poll_timeout_seconds: float,
+        options: RunOptions | None,
+    ) -> list[LoosePayload]:
+        """
+        Send an async task and wait for its ACK, or the error that comes
+        instead. Returns any results the ACK frame carried.
         """
         if self._ws_transport is None:
             raise RuntimeError("WebSocket transport unavailable on a WS-selected code path")
         await self._ws_transport.ensure_connected()
 
         cancel_event = options.cancel_event if options else None
-        loop = asyncio.get_running_loop()
-
-        ack_future: asyncio.Future[None] = loop.create_future()
-        terminal_error: LoosePayload = {"err": None}
-        poll_wake = asyncio.Event()
-        collector = _AsyncCollector(expected_count, options)
+        ack_future: asyncio.Future[list[LoosePayload]] = asyncio.get_running_loop().create_future()
 
         def on_frame(response: WireFrame) -> None:
+            if ack_future.done():
+                return
             errors_raw = response.get("error") or response.get("errors")
             if errors_raw:
                 err_list: list[object] = (
@@ -1003,53 +1243,67 @@ class Runware:
                 )
                 if not err.task_uuid:
                     err.task_uuid = task_uuid
-                if not ack_future.done():
-                    ack_future.set_exception(err)
-                else:
-                    terminal_error["err"] = err
-                    poll_wake.set()
+                ack_future.set_exception(err)
                 return
+            ack_future.set_result(_extract_items(response))
 
-            data = response.get("data")
-            items: list[LoosePayload] = (
-                [
-                    cast(LoosePayload, item)
-                    for item in cast(list[object], data)
-                    if isinstance(item, dict)
-                ]
-                if isinstance(data, list)
-                else []
-            )
-            if not ack_future.done():
-                # First frame doubles as ACK — also ingest any data the server
-                # may have eagerly returned in the same frame.
-                ack_future.set_result(None)
-                if items:
-                    collector.ingest(items)
-                if collector.done():
-                    poll_wake.set()
+        self._ws_transport.subscribe_to_task(task_uuid, on_frame)
+        try:
+            await self._ws_transport.send_request(wire_task)
+            await self._wait_for_ack(ack_future, task_uuid, poll_timeout_seconds, cancel_event)
+            return ack_future.result()
+        finally:
+            self._ws_transport.unsubscribe_from_task(task_uuid, on_frame)
+
+    async def _ws_poll(
+        self,
+        *,
+        wire_task: LoosePayload,
+        expected_count: int,
+        initial_items: list[LoosePayload],
+        poll_timeout_seconds: float,
+        options: RunOptions | None,
+    ) -> list[LoosePayload]:
+        """Poll getResponse over the socket until the task has every result."""
+        if self._ws_transport is None:
+            raise RuntimeError("WebSocket transport unavailable on a WS-selected code path")
+        await self._ws_transport.ensure_connected()
+        task_uuid = cast(str, wire_task["taskUUID"])
+        task_type = cast(str | None, wire_task.get("taskType"))
+        cancel_event = options.cancel_event if options else None
+        terminal_error: LoosePayload = {"err": None}
+        poll_wake = asyncio.Event()
+        collector = _AsyncCollector(expected_count, options)
+        collector.ingest(initial_items, state=True)
+        _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
+        if collector.done():
+            return collector.sorted_results()
+        last_reply: list[LoosePayload] = []
+
+        def on_frame(response: WireFrame) -> None:
+            errors_raw = response.get("error") or response.get("errors")
+            if errors_raw:
+                err_list: list[object] = (
+                    cast(list[object], errors_raw)
+                    if isinstance(errors_raw, list)
+                    else [errors_raw]
+                )
+                err = parse_api_error(
+                    {"errors": err_list},
+                    task_type=task_type,
+                    model=cast(str | None, wire_task.get("model")),
+                )
+                if not err.task_uuid:
+                    err.task_uuid = task_uuid
+                terminal_error["err"] = err
+                poll_wake.set()
                 return
-
-            if items:
-                collector.ingest(items)
+            last_reply[:] = _extract_items(response)
+            collector.ingest(last_reply, state=True)
             poll_wake.set()
 
         self._ws_transport.subscribe_to_task(task_uuid, on_frame)
-
         try:
-            await self._ws_transport.send_request(wire_task)
-
-            await self._wait_for_ack(ack_future, task_uuid, poll_timeout_seconds, cancel_event)
-
-            _maybe_raise_item_errors(
-                collector,
-                task_type=cast(str | None, wire_task.get("taskType")),
-                task_uuid=task_uuid,
-            )
-
-            if collector.done():
-                return collector.sorted_results()
-
             start = time.monotonic()
             delay = 1.0
             poll_number = 0
@@ -1099,22 +1353,19 @@ class Runware:
                         _ = mark_may_still_run(err, [wire_task], "getResponse")
                     raise err
 
-                _maybe_raise_item_errors(
-                    collector,
-                    task_type=cast(str | None, wire_task.get("taskType")),
-                    task_uuid=task_uuid,
-                )
+                _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
+                _raise_if_unknown_task(last_reply, task_uuid, start)
 
                 poll_number += 1
                 delay = _next_poll_delay(poll_number, delay)
 
             return collector.sorted_results()
         finally:
-            self._ws_transport.unsubscribe_from_task(task_uuid)
+            self._ws_transport.unsubscribe_from_task(task_uuid, on_frame)
 
     async def _wait_for_ack(
         self,
-        ack_future: asyncio.Future[None],
+        ack_future: asyncio.Future[list[LoosePayload]],
         task_uuid: str,
         poll_timeout_seconds: float,
         cancel_event: asyncio.Event | None,
@@ -1238,7 +1489,7 @@ class Runware:
         try:
             await self._ws_transport.send_request(wire_task)
         except Exception:
-            self._ws_transport.unsubscribe_from_task(task_uuid)
+            self._ws_transport.unsubscribe_from_task(task_uuid, on_frame)
             raise
 
         cancel_event = options.cancel_event if options else None
@@ -1262,7 +1513,7 @@ class Runware:
             )
             raise (error if can_resend(wire_task) else mark_may_still_run(error, [wire_task])) from exc
         finally:
-            self._ws_transport.unsubscribe_from_task(task_uuid)
+            self._ws_transport.unsubscribe_from_task(task_uuid, on_frame)
 
 
 # ----------------------------------------------------------------- helpers
@@ -1281,9 +1532,6 @@ class _AsyncCollector:
         "maskImageUUID",
         "guideImageUUID",
         "mediaUUID",
-        # Last resort: every item in a batch shares the taskUUID, so a result
-        # that reaches this key can only be deduped as a single slot.
-        "taskUUID",
     )
 
     def __init__(
@@ -1297,6 +1545,9 @@ class _AsyncCollector:
         self._options: RunOptions | None = options
         self._any_item_is_terminal: bool = any_item_is_terminal
         self._results: dict[str | int, LoosePayload] = {}
+        # getResponse lists a row per result from the start, so a task read
+        # without its numberResults still waits for every one.
+        self._rows: int = 0
         self._seen_progress: dict[str | int, float] = {}
         self._seen_terminal: set[str | int] = set()
         # Per-item errors accumulated across `ingest()` calls. Drained by the
@@ -1324,48 +1575,42 @@ class _AsyncCollector:
         with contextlib.suppress(Exception):
             self._options.on_progress(item)
 
-    def ingest(self, items: list[LoosePayload]) -> None:
-        for item in items:
+    def ingest(self, items: list[LoosePayload], *, state: bool = False) -> None:
+        """
+        ``state`` marks a getResponse reply, which lists every row of the task
+        in the same order each time. Its rows are known by position, since a
+        text result carries no id of its own.
+        """
+        self._rows = max(self._rows, len(items))
+        for position, item in enumerate(items):
+            key = position if state else self._stable_id(item)
             # An error item (status='error') is terminal — fire on_result for
             # it so the user sees the partial outcome, record the error for the
             # caller to raise, but do NOT add it to `_results` (which only
             # holds successes the caller eventually returns).
-            if item.get("status") == "error":
-                key = self._stable_id(item)
-                if key is None:
-                    key = self._next_anon_slot
-                    self._next_anon_slot += 1
-                if key in self._seen_terminal:
-                    continue
-                self._seen_terminal.add(key)
-                self._errors.append(item)
-                self._safe_on_result(item)
-                continue
-
-            is_terminal = self._any_item_is_terminal or _is_terminal(item)
-            if is_terminal:
-                key = self._stable_id(item)
+            is_error = cast(object, item.get("status")) == "error"
+            if is_error or self._any_item_is_terminal or _is_terminal(item):
                 if key is None:
                     key = self._next_anon_slot
                     self._next_anon_slot += 1
                 if key in self._seen_terminal:
                     # REST polling returns cumulative state on every poll;
-                    # re-seeing the same UUID is expected and must not produce
+                    # re-seeing the same row is expected and must not produce
                     # a duplicate entry.
                     continue
                 self._seen_terminal.add(key)
-                self._results[key] = item
+                if is_error:
+                    self._errors.append(item)
+                else:
+                    self._results[key] = item
                 self._safe_on_result(item)
-            else:
-                progress_key: str | int | None = self._stable_id(item)
-                if progress_key is None:
-                    raw_idx = item.get("resultIndex")
-                    progress_key = raw_idx if isinstance(raw_idx, int) else -1
-                progress = _progress_value(item)
-                if progress is None or self._seen_progress.get(progress_key) == progress:
-                    continue
-                self._seen_progress[progress_key] = progress
-                self._safe_on_progress(item)
+                continue
+            progress_key = -1 if key is None else key
+            progress = _progress_value(item)
+            if progress is None or self._seen_progress.get(progress_key) == progress:
+                continue
+            self._seen_progress[progress_key] = progress
+            self._safe_on_progress(item)
 
     @classmethod
     def _stable_id(cls, item: LoosePayload) -> str | int | None:
@@ -1379,11 +1624,12 @@ class _AsyncCollector:
         return None
 
     def done(self) -> bool:
-        return len(self._seen_terminal) >= self._expected
+        return len(self._seen_terminal) >= max(self._expected, self._rows)
 
     def sorted_results(self) -> list[LoosePayload]:
-        # When all keys are resultIndex ints, sort by them so the order
-        # matches the server's intended ordering. Otherwise (UUID-keyed),
+        # When all keys are ints (resultIndex, or a row's position in a
+        # getResponse reply), sort by them so the order matches the server's
+        # intended ordering. Otherwise (UUID-keyed),
         # preserve insertion order — Python dicts have ordered insertion
         # semantics since 3.7.
         keys = list(self._results)
@@ -1410,6 +1656,8 @@ def _maybe_raise_item_errors(
     # parse_api_error accepts the standard {errors: [...]} envelope.
     err_payloads: list[LoosePayload] = [
         {
+            # The row names its task's type, which a read by taskUUID alone does not know.
+            "taskType": item.get("taskType"),
             **cast(LoosePayload, item.get("error") or {}),
             "taskUUID": item.get("taskUUID") or task_uuid,
         }
@@ -1483,6 +1731,20 @@ def _is_terminal(item: LoosePayload) -> bool:
     return False
 
 
+def _raise_if_unknown_task(items: list[LoosePayload], task_uuid: str, started: float) -> None:
+    if not items or items[0].get("taskType") != "getResponse":
+        return
+    if time.monotonic() - started < _UNKNOWN_TASK_SECONDS:
+        return
+    raise create_runware_error(
+        "taskNotFound",
+        (
+            f"getResponse has no record of task {task_uuid} after "
+            f"{_UNKNOWN_TASK_SECONDS:.0f}s of polling. Check the taskUUID."
+        ),
+    )
+
+
 def _next_poll_delay(poll_number: int, current: float) -> float:
     if poll_number == 1:
         return 0.5
@@ -1510,6 +1772,7 @@ async def _interruptible_sleep(seconds: float, cancel_event: asyncio.Event | Non
 
 
 _T = TypeVar("_T")
+_R = TypeVar("_R")
 
 
 async def _finished_within(

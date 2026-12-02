@@ -34,7 +34,7 @@ from .types.content import (
     PaginatedResponse,
     PricingModelListItem,
 )
-from .types.sdk import LoosePayload, RunOptions, StreamOptions
+from .types.sdk import LoosePayload, RunOptions, StreamOptions, SubmittedTask
 from .types.serverless import GetTaskOptions, InvokeOptions, ServerlessTask
 from .types.stream import TextStreamResult
 from .types.task_map import (
@@ -114,6 +114,7 @@ from .types.task_map import (
 )
 
 _T = TypeVar("_T")
+_R = TypeVar("_R")
 
 _WAKE_SECONDS = 0.2
 
@@ -541,6 +542,149 @@ class SyncRunware:
         _refuse_cancel_event(options)
         return self._loop.call(self._client.run(params, options))
 
+    @overload
+    def submit(
+        self,
+        params: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
+
+    # Modalities (5)
+    @overload
+    def submit(
+        self,
+        params: ImageInferenceParams | RoutedImageInferenceParams | ImageInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ImageInferenceResult]: ...
+    @overload
+    def submit(
+        self,
+        params: VideoInferenceParams | RoutedVideoInferenceParams | VideoInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[VideoInferenceResult]: ...
+    @overload
+    def submit(
+        self,
+        params: AudioInferenceParams | RoutedAudioInferenceParams | AudioInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[AudioInferenceResult]: ...
+    @overload
+    def submit(
+        self,
+        params: TextInferenceParams | RoutedTextInferenceParams | TextInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[TextInferenceResult]: ...
+    @overload
+    def submit(
+        self,
+        params: ThreeDInferenceParams | RoutedThreeDInferenceParams | ThreeDInferenceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ThreeDInferenceResult]: ...
+
+    # Operations — slug variants collapse to one canonical Result per taskType.
+    @overload
+    def submit(
+        self,
+        params: (
+            CaptionParams
+            | CaptionImageParams
+            | CaptionVideoParams
+            | RoutedCaptionParams
+            | CaptionModelParams
+        ),
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[CaptionResult]: ...
+    @overload
+    def submit(
+        self,
+        params: (
+            UpscaleParams
+            | UpscaleImageParams
+            | UpscaleVideoParams
+            | RoutedUpscaleParams
+            | UpscaleModelParams
+        ),
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[UpscaleResult]: ...
+    @overload
+    def submit(
+        self,
+        params: (
+            RemoveBackgroundParams
+            | RemoveBackgroundImageParams
+            | RemoveBackgroundVideoParams
+            | RoutedRemoveBackgroundParams
+            | RemoveBackgroundModelParams
+        ),
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[RemoveBackgroundResult]: ...
+    @overload
+    def submit(
+        self,
+        params: MaskingParams | RoutedImageMaskingParams | ImageMaskingModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ImageMaskingResult]: ...
+    @overload
+    def submit(
+        self,
+        params: ControlnetPreprocessParams | RoutedControlNetPreprocessParams | ControlNetPreprocessModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[ControlNetPreprocessResult]: ...
+    @overload
+    def submit(
+        self,
+        params: PromptEnhanceParams | RoutedPromptEnhanceParams | PromptEnhanceModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[PromptEnhanceResult]: ...
+    @overload
+    def submit(
+        self,
+        params: VectorizeParams | RoutedVectorizeParams | VectorizeModelParams,
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[VectorizeResult]: ...
+    @overload
+    def submit(
+        self, params: TrainingParams | TrainingModelParams, options: RunOptions | None = None,
+    ) -> SubmittedTask[TrainingResult]: ...
+    @overload
+    def submit(
+        self, params: ToolsModelParams, options: RunOptions | None = None,
+    ) -> SubmittedTask[ToolsResult]: ...
+
+    def submit(  # pyright: ignore[reportInconsistentOverload]
+        self,
+        params: dict[str, Any],  # pyright: ignore[reportExplicitAny]
+        options: RunOptions | None = None,
+    ) -> SubmittedTask[dict[str, Any]]:  # pyright: ignore[reportExplicitAny]
+        """
+        Send an inference task and return once the API has accepted it, without
+        waiting for its results. Pass what it returns to ``result()``. See
+        :meth:`Runware.submit`.
+        """
+        _refuse_cancel_event(options)
+        return self._loop.call(self._client.submit(params, options))
+
+    @overload
+    def result(
+        self, task: SubmittedTask[_R], options: RunOptions | None = None,
+    ) -> list[_R]: ...
+    @overload
+    def result(
+        self, task: str, options: RunOptions | None = None,
+    ) -> list[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
+
+    def result(
+        self,
+        task: SubmittedTask[Any] | str,  # pyright: ignore[reportExplicitAny]
+        options: RunOptions | None = None,
+    ) -> list[Any]:  # pyright: ignore[reportExplicitAny]
+        """
+        Wait for every result of a submitted task, as ``run()`` does. See
+        :meth:`Runware.result`.
+        """
+        _refuse_cancel_event(options)
+        return self._loop.call(self._client.result(task, options))
+
     def stream(
         self,
         params: LoosePayload,
@@ -586,6 +730,10 @@ class SyncRunware:
     def get_response(
         self, params: GetResponseParams, options: RunOptions | None = None,
     ) -> list[GetResponseResult]:
+        """
+        Read the state of an async task once: one row per result, each with its
+        ``status``. ``result()`` waits until they are all done.
+        """
         _refuse_cancel_event(options)
         return self._loop.call(self._client.get_response(params, options))
 

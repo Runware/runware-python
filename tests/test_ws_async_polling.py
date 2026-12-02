@@ -1,12 +1,13 @@
 """
 Tests for the two-phase WebSocket async path in ``client.py``.
 
-Phase 1: send the original task, await an ACK frame on the same subscription.
+Phase 1: send the original task and await its ACK frame.
 Phase 2: send ``getResponse`` polls over the same socket until each expected
 result arrives.
 
 We mock the WebSocketTransport at the client level so we don't need a live
-socket. Frames are pushed via the callback that ``subscribe_to_task`` captured.
+socket. Each phase subscribes on its own, so a frame goes to the callback the
+task is subscribed with when it arrives, as the transport routes it by taskUUID.
 """
 
 from __future__ import annotations
@@ -33,9 +34,10 @@ def _patch_ws(client: Runware) -> tuple[MagicMock, dict[str, Any]]:
     def subscribe(task_uuid: str, cb: Any) -> None:
         state["callbacks"][task_uuid] = cb
 
-    def unsubscribe(task_uuid: str) -> None:
+    def unsubscribe(task_uuid: str, callback: Any = None) -> None:
         state["unsubscribed"].append(task_uuid)
-        state["callbacks"].pop(task_uuid, None)
+        if callback is None or state["callbacks"].get(task_uuid) is callback:
+            state["callbacks"].pop(task_uuid, None)
 
     async def send(data: Any) -> None:
         state["sent"].append(data)
@@ -69,13 +71,21 @@ def _flatten_sent(sent: list[Any]) -> list[dict[str, Any]]:
 
 
 async def _wait_for_callback(state: dict[str, Any], deadline_seconds: float = 1.0) -> Any:
-    """Spin until subscribe_to_task has captured a callback for any task UUID."""
+    """
+    Spin until a task subscribes, then return its taskUUID and a function that
+    delivers a frame to whatever callback the task is subscribed with then.
+    """
     deadline = asyncio.get_running_loop().time() + deadline_seconds
     while not state["callbacks"]:
         if asyncio.get_running_loop().time() > deadline:
             raise AssertionError("Callback never registered within deadline")
         await asyncio.sleep(0.01)
-    return next(iter(state["callbacks"].items()))
+    task_uuid = next(iter(state["callbacks"]))
+
+    def deliver(frame: dict[str, Any]) -> None:
+        state["callbacks"][task_uuid](frame)
+
+    return task_uuid, deliver
 
 
 SAMPLE_PARAMS: dict[str, Any] = {
@@ -123,6 +133,7 @@ class TestAsyncWsHappyPath:
         assert len(original) == 1
         assert original[0]["deliveryMethod"] == "async"
         assert len(polls) >= 1
+        assert state["callbacks"] == {}
         await client.close()
 
     @pytest.mark.asyncio

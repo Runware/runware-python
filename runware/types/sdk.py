@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Generic, Literal
+
+from typing_extensions import TypeVar
 
 if TYPE_CHECKING:
     import aiohttp
@@ -86,6 +88,22 @@ class SDKConfig:
     log: Logger = field(
         init=False, default_factory=lambda: create_logger(False)
     )
+
+
+# A bare `SubmittedTask` annotation means a task whose results are plain dicts.
+_R = TypeVar("_R", default=dict[str, Any])  # pyright: ignore[reportExplicitAny]
+
+
+@dataclass(frozen=True)
+class SubmittedTask(Generic[_R]):
+    """
+    A task ``submit()`` sent. Pass it to ``result()`` to wait for its results,
+    now or later. Another process waits for the task with ``result(task_uuid)``.
+    """
+
+    task_uuid: str
+    task_type: str
+    number_results: int = 1
 
 
 @dataclass
