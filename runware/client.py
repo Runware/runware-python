@@ -17,7 +17,13 @@ from .errors import RunwareError, create_runware_error, parse_api_error
 from .registry import Registry, RegistryData, create_registry
 from .serverless import ServerlessApi
 from .stream import TextStream, create_text_stream
-from .transport.resend import can_resend, mark_may_still_run
+from .transport.resend import (
+    can_recover,
+    can_resend,
+    is_reply_lost,
+    mark_may_still_run,
+    mark_reply_lost,
+)
 from .transport.rest import RestTransport
 from .transport.websocket import WebSocketTransport
 from .types.sdk import LoosePayload, RunOptions, SDKConfig, StreamOptions
@@ -113,6 +119,10 @@ from .types.transport import RequestOptions, WireFrame
 from .validate import validate_tasks
 
 _ACK_TIMEOUT_SECONDS = 30.0
+# `getTaskDetails` answers `taskNotFound` until the task's first event reaches
+# the store it reads, about 5 s (nexus flushes events every 5 s). Much longer
+# than that, the task most likely never arrived.
+_RECOVERY_NOT_FOUND_SECONDS = 30.0
 
 class Runware:
     """Async Runware client. Use as a context manager or call `close()` manually."""
@@ -357,24 +367,32 @@ class Runware:
 
         await self._maybe_validate([wire_task], options)
 
-        if self._ws_transport is not None:
-            return await self._run_over_ws(
+        deadline = time.monotonic() + (
+            (options.timeout if options else None) or self._config.timeout
+        ) / 1000.0
+        try:
+            if self._ws_transport is not None:
+                return await self._run_over_ws(
+                    wire_task=wire_task,
+                    expected_count=expected_count,
+                    delivery_method=delivery_method,
+                    options=options,
+                )
+
+            if self._rest_transport is None:
+                raise RuntimeError("REST transport unavailable on a REST-selected code path")
+            return await self._run_over_rest(
                 wire_task=wire_task,
+                task_type=task_type,
+                task_uuid=task_uuid,
                 expected_count=expected_count,
                 delivery_method=delivery_method,
                 options=options,
             )
-
-        if self._rest_transport is None:
-            raise RuntimeError("REST transport unavailable on a REST-selected code path")
-        return await self._run_over_rest(
-            wire_task=wire_task,
-            task_type=task_type,
-            task_uuid=task_uuid,
-            expected_count=expected_count,
-            delivery_method=delivery_method,
-            options=options,
-        )
+        except RunwareError as error:
+            if not is_reply_lost(error) or not can_recover(wire_task):
+                raise
+            return await self._recover_sync_task(wire_task, error, deadline, options)
 
     async def stream(
         self,
@@ -647,6 +665,129 @@ class Runware:
             self._validation_session = aiohttp.ClientSession()
             self._owns_validation_session = True
         return self._validation_session
+
+    # ----------------------------------------------------------- lost replies
+
+    async def _recover_sync_task(
+        self,
+        wire_task: LoosePayload,
+        lost: RunwareError,
+        deadline: float,
+        options: RunOptions | None,
+    ) -> list[LoosePayload]:
+        """
+        Read the result of a sync task whose reply was lost with
+        `getTaskDetails`, until the call's deadline. It waits while the task is
+        unknown for a short while, or recorded with no response yet. Any other
+        answer that is not the task's outcome gives up with the original error,
+        which says how to read it.
+        """
+        task_uuid = cast(str, wire_task["taskUUID"])
+        cancel_event = options.cancel_event if options else None
+        not_found_until = time.monotonic() + _RECOVERY_NOT_FOUND_SECONDS
+        self._config.log.request(f"Reply to {task_uuid} lost, reading its result with getTaskDetails")
+
+        delay = 1.0
+        while True:
+            await self._wait_before_read(task_uuid, min(delay, deadline - time.monotonic()), cancel_event)
+            if self._closed or time.monotonic() >= deadline:
+                raise lost
+            delay = min(delay * 1.5, 10.0)
+
+            try:
+                # Bounds the read, retries included, by the call's deadline.
+                async with asyncio.timeout(deadline - time.monotonic()):
+                    details = await self._read_task_details(
+                        task_uuid, deadline - time.monotonic(), cancel_event,
+                    )
+            except TimeoutError as error:
+                raise lost from error
+            except RunwareError as error:
+                if error.code == "aborted":
+                    raise
+                if error.code == "notFound" and time.monotonic() < not_found_until:
+                    continue
+                raise lost from error
+
+            response = details.get("response") if details else None
+            if not isinstance(response, dict):
+                continue
+            response = cast(LoosePayload, response)
+            errors = response.get("errors")
+            if isinstance(errors, list) and errors:
+                failure = parse_api_error(
+                    {"errors": cast(list[object], errors)},
+                    task_type=cast(str | None, wire_task.get("taskType")),
+                    model=cast(str | None, wire_task.get("model")),
+                )
+                if not failure.task_uuid:
+                    failure.task_uuid = task_uuid
+                raise failure
+            data = response.get("data")
+            if isinstance(data, list) and data:
+                results = cast(list[LoosePayload], data)
+                _AsyncCollector(len(results), options).ingest(results)
+                return results
+
+    async def _wait_before_read(
+        self,
+        task_uuid: str,
+        seconds: float,
+        cancel_event: asyncio.Event | None,
+    ) -> None:
+        """
+        Wait before the next read. Over WebSocket it also wakes when the
+        transport fails the task's subscribers, as disconnect() does, so the
+        call settles then instead of after the wait.
+        """
+        if self._ws_transport is None:
+            await _interruptible_sleep(seconds, cancel_event)
+            return
+        woken = asyncio.Event()
+
+        def wake(_frame: WireFrame) -> None:
+            woken.set()
+
+        self._ws_transport.subscribe_to_task(task_uuid, wake)
+        sleeping = asyncio.create_task(_interruptible_sleep(seconds, cancel_event))
+        waking = asyncio.create_task(woken.wait())
+        try:
+            done, _pending = await asyncio.wait({sleeping, waking}, return_when=asyncio.FIRST_COMPLETED)
+            if sleeping in done:
+                sleeping.result()
+        finally:
+            _ = sleeping.cancel()
+            _ = waking.cancel()
+            self._ws_transport.unsubscribe_from_task(task_uuid)
+
+    async def _read_task_details(
+        self,
+        task_uuid: str,
+        timeout_seconds: float,
+        cancel_event: asyncio.Event | None,
+    ) -> LoosePayload | None:
+        task: LoosePayload = {"taskType": "getTaskDetails", "taskUUID": task_uuid}
+        if self._ws_transport is not None:
+            # Never reconnect for a read: after disconnect() it fails instead.
+            items = await self._ws_send_and_collect(
+                wire_task=task,
+                task_uuid=task_uuid,
+                expected_count=1,
+                timeout_seconds=timeout_seconds,
+                options=RunOptions(cancel_event=cancel_event),
+                any_item_is_terminal=True,
+                connect=False,
+            )
+        else:
+            if self._rest_transport is None:
+                raise RuntimeError("REST transport unavailable on a REST-selected code path")
+            # An answer with errors arrives as a 4xx, which the transport raises.
+            response = await self._rest_transport.send_request(
+                task,
+                RequestOptions(timeout=max(round(timeout_seconds * 1000), 1), cancel_event=cancel_event),
+            )
+            items = _extract_items(response)
+        return items[0] if items else None
 
     # ----------------------------------------------------------- REST path
 
@@ -1030,10 +1171,12 @@ class Runware:
         timeout_seconds: float,
         options: RunOptions | None,
         any_item_is_terminal: bool = False,
+        connect: bool = True,
     ) -> list[LoosePayload]:
         if self._ws_transport is None:
             raise RuntimeError("WebSocket transport unavailable on a WS-selected code path")
-        await self._ws_transport.ensure_connected()
+        if connect:
+            await self._ws_transport.ensure_connected()
 
         loop = asyncio.get_running_loop()
         future: asyncio.Future[list[LoosePayload]] = loop.create_future()
@@ -1061,6 +1204,10 @@ class Runware:
                 )
                 if not err.task_uuid:
                     err.task_uuid = first.get("taskUUID") or task_uuid
+                # The transport lost the connection after sending this task.
+                codes = [cast(LoosePayload, e).get("code") for e in err_list if isinstance(e, dict)]
+                if "connectionLost" in codes:
+                    _ = mark_reply_lost(err)
                 future.set_exception(err)
                 return
             items_raw: object = response.get("data")

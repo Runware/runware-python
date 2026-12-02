@@ -26,6 +26,7 @@ from .resend import (
     can_resend,
     is_deduped_async_submission,
     mark_may_still_run,
+    mark_reply_lost,
 )
 
 # The request never reached the API: it answered 408 or 429 without taking
@@ -197,7 +198,7 @@ class RestTransport:
             )
             aborted = is_runware_error(exc) and exc.code == "aborted"
             if unknown_outcome and not aborted:
-                _ = mark_may_still_run(failure, payload)
+                _ = mark_reply_lost(mark_may_still_run(failure, payload))
             if failure is exc:
                 raise
             raise failure from exc

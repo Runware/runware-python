@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import weakref
 from typing import cast
 
 from ..errors import RunwareError
@@ -42,6 +43,57 @@ def can_resend(task: LoosePayload) -> bool:
     Anything else, sync inference and uploads included, would run and bill again.
     """
     return task.get("taskType") in _READ_ONLY_TASK_TYPES or is_deduped_async_submission(task)
+
+
+# Task types the server records for `getTaskDetails` (nexus
+# `TaskEventLogger::isInferenceTask`). Any other type answers `taskNotFound`.
+_DETAILS_TASK_TYPES = frozenset({
+    "imageInference",
+    "3dInference",
+    "imageCaption",
+    "videoCaption",
+    "caption",
+    "audioTranscription",
+    "promptEnhance",
+    "imageUpscale",
+    "upscale",
+    "imageBackgroundRemoval",
+    "removeBackground",
+    "imageMasking",
+    "photoMaker",
+    "videoInference",
+    "audioInference",
+    "textInference",
+    "vectorize",
+    "training",
+    "tools",
+})
+
+
+def can_recover(task: LoosePayload) -> bool:
+    """
+    Whether a sync task whose reply was lost can be read back with
+    `getTaskDetails`. It returns only one result of a task that has several
+    (measured 2026-12-02), so a task qualifies only with a single result.
+    """
+    return (
+        task.get("deliveryMethod") != "async"
+        and task.get("taskType") in _DETAILS_TASK_TYPES
+        and (task.get("numberResults") or 1) in (1, "1")
+    )
+
+
+_reply_lost: weakref.WeakSet[BaseException] = weakref.WeakSet()
+
+
+def mark_reply_lost(error: RunwareError) -> RunwareError:
+    """Mark the error of a sync submission that may have reached the server and got no reply."""
+    _reply_lost.add(error)
+    return error
+
+
+def is_reply_lost(error: BaseException) -> bool:
+    return error in _reply_lost
 
 
 def _result_reader(tasks: list[LoosePayload]) -> str:

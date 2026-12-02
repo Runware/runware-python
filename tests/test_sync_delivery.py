@@ -266,7 +266,8 @@ class TestRestSyncGatewayTimeout:
                 await client.run(SAMPLE_PARAMS)
         finally:
             await client.close()
-        assert session.count("POST", URL) == 1
+        sent = [cast(list[dict[str, Any]], r.json_body)[0]["taskType"] for r in session.request_log]
+        assert sent.count("imageInference") == 1
         assert exc_info.value.status_code == 504
         assert exc_info.value.retryable is False
 

@@ -621,6 +621,12 @@ class TestRunOverADroppingConnection:
                 return
             if conn.id == 1:
                 return
+            if task["taskType"] == "getTaskDetails":
+                conn.deliver({"data": [{
+                    "taskType": "getTaskDetails", "taskUUID": task_uuid, "request": [],
+                    "response": _success(task_uuid),
+                }]})
+                return
             if task["taskType"] == "modelSearch":
                 conn.deliver({"data": [{
                     "taskType": "modelSearch", "taskUUID": task_uuid, "results": [], "totalResults": 0,
@@ -647,8 +653,9 @@ class TestRunOverADroppingConnection:
             asyncio.gather(sync, search, single, double, last, return_exceptions=True), timeout=15,
         )
         sync_outcome, search_outcome, single_outcome, double_outcome, last_outcome = outcomes
-        assert isinstance(sync_outcome, RunwareError)
-        assert sync_outcome.code == "connection"
+        # The sync task is read back, never sent again.
+        assert not isinstance(sync_outcome, BaseException) and len(sync_outcome) == 1
+        assert server.sent_on("getTaskDetails") == [2]
         assert not isinstance(search_outcome, BaseException)
         assert not isinstance(single_outcome, BaseException) and len(single_outcome) == 1
         assert not isinstance(double_outcome, BaseException) and len(double_outcome) == 2
