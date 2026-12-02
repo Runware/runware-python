@@ -120,8 +120,8 @@ from .validate import validate_tasks
 
 _ACK_TIMEOUT_SECONDS = 30.0
 # `getTaskDetails` answers `taskNotFound` until the task's first event reaches
-# the store it reads, about 5 s (nexus flushes events every 5 s). Much longer
-# than that, the task most likely never arrived.
+# the store it reads, about 5 s, since the server writes its events in
+# 5 s batches. Much longer than that, the task most likely never arrived.
 _RECOVERY_NOT_FOUND_SECONDS = 30.0
 # getResponse answers a taskUUID it has no record of with a row of its own
 # type, processing, for as long as it is asked. A task it knows shows its own
@@ -1302,6 +1302,15 @@ class Runware:
             collector.ingest(last_reply, state=True)
             poll_wake.set()
 
+        def raise_terminal_error() -> None:
+            err = cast(RunwareError | None, terminal_error["err"])
+            if err is None:
+                return
+            # The poll lost its connection or its key, not the task, which was acknowledged.
+            if err.code in ("connection", "auth"):
+                _ = mark_may_still_run(err, [wire_task], "getResponse")
+            raise err
+
         self._ws_transport.subscribe_to_task(task_uuid, on_frame)
         try:
             start = time.monotonic()
@@ -1328,6 +1337,9 @@ class Runware:
                     )
 
                 await _interruptible_sleep(delay, cancel_event)
+                # The transport can fail the task between polls, and the next
+                # send would then hide why behind a retryable notConnected.
+                raise_terminal_error()
                 poll_wake.clear()
 
                 poll_payload: LoosePayload = {
@@ -1346,12 +1358,7 @@ class Runware:
                     if not wake_task.done():
                         _ = wake_task.cancel()
 
-                if terminal_error["err"] is not None:
-                    err = cast(RunwareError, terminal_error["err"])
-                    # The poll lost its connection or its key, not the task, which was acknowledged.
-                    if err.code in ("connection", "auth"):
-                        _ = mark_may_still_run(err, [wire_task], "getResponse")
-                    raise err
+                raise_terminal_error()
 
                 _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
                 _raise_if_unknown_task(last_reply, task_uuid, start)

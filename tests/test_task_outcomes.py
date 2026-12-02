@@ -183,6 +183,33 @@ class TestATaskCutOffByTheConnection:
         assert str(error).count("may still be running") == 1
 
     @pytest.mark.asyncio
+    async def test_a_disconnect_between_two_polls_says_why_and_that_the_task_may_be_running(self) -> None:
+        server = FakeServer()
+
+        def handler(task: dict[str, Any], conn: FakeConnection) -> None:
+            row: dict[str, Any] = {"taskType": "imageInference", "taskUUID": task["taskUUID"]}
+            if task["taskType"] == "getResponse":
+                row.update(status="processing", progress=10)
+            conn.deliver({"data": [row]})
+
+        server.handler = handler
+        client = _client(server)
+        await client.connect()
+        polled = asyncio.Event()
+        running = asyncio.create_task(
+            client.run({**IMAGE_PARAMS, "taskUUID": "ws8"}, RunOptions(on_progress=lambda _: polled.set())),
+        )
+        await polled.wait()
+        await asyncio.sleep(0.1)  # the poller now sleeps until its next poll, 0.5 s after the first
+
+        await client.disconnect()
+        error = await _failure(running)
+
+        assert error.retryable is False
+        assert "Client disconnected" in str(error)
+        assert "getResponse for ws8" in str(error)
+
+    @pytest.mark.asyncio
     async def test_a_sent_sync_task_may_be_running_when_reconnecting_gives_up(self) -> None:
         server = FakeServer()
         client = _client(server, max_reconnect_attempts=2)
