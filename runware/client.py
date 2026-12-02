@@ -176,8 +176,8 @@ class Runware:
         await self.close()
 
     async def close(self) -> None:
-        if self._closed:
-            return
+        # No early return when already closed: a call after disconnect() reopens
+        # a transport, and every step below is safe to repeat.
         self._closed = True
         # Abort any in-flight streams first so they raise a clean `aborted`
         # error instead of an opaque ClientConnectorError when the validation

@@ -5,6 +5,9 @@ Public surface mirrors the TypeScript SDK's exports.
 
 Client:
     Runware                    — async client class
+    SyncRunware                — blocking client class, the same methods without await
+    SyncTextStream             — what SyncRunware.stream() returns
+    SyncContentClient          — SyncRunware.content
 
 Errors:
     RunwareError               — exception class for all SDK errors
@@ -77,6 +80,7 @@ from .errors import (
 from .logger import LogCategory, LogEntry, Logger, LogSink, create_logger
 from .registry import Registry, RegistryData, RegistryModelEntry, create_registry
 from .stream import TextStream, parse_sse_line
+from .sync import SyncContentClient, SyncRunware, SyncTextStream
 from .types.content import (
     ArchitectureMetadata,
     Capability,
@@ -267,6 +271,9 @@ __all__ = [
     "SDKConfig",
     "ServerlessTask",
     "StreamOptions",
+    "SyncContentClient",
+    "SyncRunware",
+    "SyncTextStream",
     "TaskStatus",
     "TaskType",
     "TextInferenceParams",

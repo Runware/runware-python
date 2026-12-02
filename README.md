@@ -1,6 +1,6 @@
 # Runware Python SDK
 
-Async Python SDK for the Runware platform. A unified API for image, video, audio, text, and 3D generation — powered by the [Runware inference platform](https://runware.ai).
+Python SDK for the Runware platform. A unified API for image, video, audio, text, and 3D generation — powered by the [Runware inference platform](https://runware.ai).
 
 [Documentation](https://runware.ai/docs) · [Report a bug](https://github.com/runware/runware-python/issues)
 
@@ -9,7 +9,7 @@ Async Python SDK for the Runware platform. A unified API for image, video, audio
 - **WebSocket and REST transports** — persistent connections or stateless HTTP
 - **LLM streaming via SSE** — token-by-token text generation with `.stream()`
 - **Automatic model resolution** — the SDK resolves task types from AIR identifiers
-- **Python 3.11+, asyncio-native** — single source of truth for all I/O
+- **Python 3.11+, async or blocking** — `Runware` for asyncio, `SyncRunware` for scripts and notebooks
 
 
 ## Installation
@@ -21,6 +21,21 @@ pip install runware-sdk
 ## Quick start
 
 Generate an image in five lines:
+
+```python
+from runware import SyncRunware
+
+with SyncRunware() as client:
+    results = client.run({
+        "model": "runware:400@1",
+        "positivePrompt": "A serene mountain landscape at sunset",
+        "width": 1024,
+        "height": 1024,
+    })
+    print(results[0]["imageURL"])
+```
+
+In async code, use `Runware` and `await` the same methods:
 
 ```python
 import asyncio
@@ -43,6 +58,22 @@ asyncio.run(main())
 The SDK resolves `runware:400@1` to the right task type automatically. `RUNWARE_API_KEY` is read from the environment if you don't pass `api_key=...` explicitly.
 
 More runnable patterns in [`examples/`](./examples/) — curated models, community fine-tunes, streaming, the WebSocket transport.
+
+### Blocking client
+
+`SyncRunware` takes the same arguments as `Runware` and has the same methods and types, without `await`. A stream reads with a plain `for`:
+
+```python
+with SyncRunware() as client:
+    stream = client.stream({
+        "model": "openai:gpt@5.5",
+        "messages": [{"role": "user", "content": "Tell me a story about a robot"}],
+    })
+    for word in stream.text_stream:
+        print(word, end="", flush=True)
+```
+
+It runs the async client on an event loop of its own in a background thread, so it also works in a notebook or inside async code, where it blocks the calling loop while it waits, and the WebSocket stays open between calls. Calls from several threads share that loop. `on_result` and `on_progress` run on the client's thread, and calling the client from them raises an error. To stop a call, give it a `timeout` or press Ctrl-C, which cancels it, a stream included. `cancel_event` and a session passed in `dependencies` are bound to an event loop, so `SyncRunware` refuses them. Close the client with `with` or `close()`, from any thread: calls still running then fail with a `RunwareError`. One left open is closed when it is garbage collected or the program exits. A client works only in the process that created it, so a forked worker creates its own.
 
 ## Core Concepts
 
