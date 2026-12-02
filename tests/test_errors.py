@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pickle
+
 import pytest
 
 from runware import RunwareError, is_runware_error
@@ -210,3 +212,17 @@ class TestBuildDocumentationUrl:
         assert url == (
             "https://runware.ai/docs/platform/model-search#request-filters-category"
         )
+
+
+class TestPickling:
+    def test_an_error_survives_pickling_with_every_attribute(self) -> None:
+        error = create_runware_error("invalidPositivePrompt", "Bad prompt", parameter="positivePrompt")
+        error.status_code = 400
+        error.retryable = False
+        restored = pickle.loads(pickle.dumps(error))
+        assert type(restored) is RunwareError
+        assert restored.message == "Bad prompt"
+        assert restored.code == error.code
+        assert restored.parameter == "positivePrompt"
+        assert restored.status_code == 400
+        assert restored.retryable is False

@@ -274,6 +274,13 @@ class RunwareError(Exception):
         """The human-readable error message."""
         return self.args[0] if self.args else ""
 
+    # The default passes only the message to __init__, which needs a code as
+    # well, so an error raised in another process could not be unpickled. The
+    # state restores every attribute, the code included.
+    @override
+    def __reduce__(self) -> tuple[type[RunwareError], tuple[str, str], dict[str, object]]:
+        return (type(self), ("unknown", self.message), self.__dict__)
+
     @override
     def __repr__(self) -> str:
         bits = [f"code={self.code!r}"]
