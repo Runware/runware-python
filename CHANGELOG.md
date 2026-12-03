@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+### Fixed
+
+- `run()` no longer fails with `notFound` when `getResponse` has had no record of the task for 30 seconds. The API took the task, which keeps running and is billed whether or not `run()` waits for it. `result()` still fails, since it is given a taskUUID that may be wrong.
+
 ## 2.1.0
 
 ### Fixed

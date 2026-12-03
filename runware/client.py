@@ -126,6 +126,8 @@ _RECOVERY_NOT_FOUND_SECONDS = 30.0
 # getResponse answers a taskUUID it has no record of with a row of its own
 # type, processing, for as long as it is asked. A task it knows shows its own
 # type within a second of its ACK, so one unknown for this long is not coming.
+# Only result() gives up on it: run() saw the API take the task, and failing
+# would leave it running and billed while the caller sends it again.
 _UNKNOWN_TASK_SECONDS = 30.0
 
 class Runware:
@@ -592,6 +594,7 @@ class Runware:
                     initial_items=[],
                     poll_timeout_seconds=self._poll_timeout_seconds(options),
                     options=options,
+                    fail_unknown=True,
                 )
             return await self._poll_rest(
                 task_type=cast(str, wire_task["taskType"]),
@@ -599,6 +602,7 @@ class Runware:
                 expected_count=expected_count,
                 initial_response=None,
                 options=options,
+                fail_unknown=True,
             )
         except RunwareError as error:
             # An abort stops the wait, not the task, so the error names the task to wait for again.
@@ -1038,6 +1042,7 @@ class Runware:
                     expected_count=expected_count,
                     initial_response=None,
                     options=options,
+                    fail_unknown=False,
                 )
             # Use the collector so per-item errors fire callbacks and raise,
             # matching the async-polling and WS paths.
@@ -1056,6 +1061,7 @@ class Runware:
             expected_count=expected_count,
             initial_response=response,
             options=options,
+            fail_unknown=False,
         )
 
     async def _rest_send(self, wire_task: LoosePayload, options: RunOptions | None) -> WireFrame:
@@ -1075,6 +1081,7 @@ class Runware:
         expected_count: int,
         initial_response: WireFrame | None,
         options: RunOptions | None,
+        fail_unknown: bool,
     ) -> list[LoosePayload]:
         if self._rest_transport is None:
             raise RuntimeError("REST transport unavailable on a REST-selected code path")
@@ -1142,7 +1149,8 @@ class Runware:
             _maybe_raise_item_errors(
                 collector, task_type=task_type, task_uuid=task_uuid
             )
-            _raise_if_unknown_task(items, task_uuid, start)
+            if fail_unknown:
+                _raise_if_unknown_task(items, task_uuid, start)
             poll_number += 1
             delay = _next_poll_delay(poll_number, delay)
 
@@ -1205,6 +1213,7 @@ class Runware:
             initial_items=ack_items,
             poll_timeout_seconds=poll_timeout_seconds,
             options=options,
+            fail_unknown=False,
         )
 
     async def _ws_submit(
@@ -1263,6 +1272,7 @@ class Runware:
         initial_items: list[LoosePayload],
         poll_timeout_seconds: float,
         options: RunOptions | None,
+        fail_unknown: bool,
     ) -> list[LoosePayload]:
         """Poll getResponse over the socket until the task has every result."""
         if self._ws_transport is None:
@@ -1361,7 +1371,8 @@ class Runware:
                 raise_terminal_error()
 
                 _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
-                _raise_if_unknown_task(last_reply, task_uuid, start)
+                if fail_unknown:
+                    _raise_if_unknown_task(last_reply, task_uuid, start)
 
                 poll_number += 1
                 delay = _next_poll_delay(poll_number, delay)
