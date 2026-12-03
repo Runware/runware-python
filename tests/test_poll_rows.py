@@ -487,6 +487,35 @@ class TestOverWebSocketOnly:
             await client.close()
 
     @pytest.mark.asyncio
+    async def test_result_starts_the_count_over_on_a_reply_a_later_frame_replaces(
+        self, fake_clock: dict[str, float],
+    ) -> None:
+        api = _Api(fake_clock, lambda s: [NO_RECORD])
+        server = FakeServer()
+
+        def handle(task: dict[str, Any], conn: FakeConnection) -> None:
+            rows = api.answer(task["taskUUID"])
+            if _between(api.polls[-1]):
+                # A reply that lists the task, then another without, as two waits on the task would get.
+                conn.deliver({"data": [{**row, "taskUUID": task["taskUUID"]} for row in (NO_RECORD, RUNNING)]})
+            conn.deliver({"data": rows})
+
+        server.handler = handle
+        client = Runware(
+            api_key="sk-test",
+            transport="websocket",
+            retry_delay=10,
+            dependencies=RuntimeDependencies(ws_connect=server.connect),  # pyright: ignore[reportArgumentType]
+        )
+        try:
+            with pytest.raises(RunwareError) as caught:
+                _ = await asyncio.wait_for(client.result("typo"), 20)
+            assert (caught.value.code, caught.value.task_uuid) == ("notFound", "typo")
+            assert 50 <= api.elapsed() < 60
+        finally:
+            await client.close()
+
+    @pytest.mark.asyncio
     async def test_result_starts_the_count_over_after_a_poll_left_unanswered(
         self, fake_clock: dict[str, float], monkeypatch: pytest.MonkeyPatch,
     ) -> None:

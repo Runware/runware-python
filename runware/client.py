@@ -1313,6 +1313,11 @@ class Runware:
                 return
             last_reply[:] = _extract_rows(response)
             collector.ingest(last_reply, state=True)
+            # Any reply with a record of the task starts the count over, also
+            # one a later frame replaces before the check, such as the reply
+            # to another wait on the same task.
+            if not _has_no_record(last_reply):
+                clock.restart()
             poll_wake.set()
 
         def raise_terminal_error() -> None:
@@ -1647,7 +1652,7 @@ class _AsyncCollector:
             self._safe_on_progress(item)
         # A reply with no record of the task says nothing about its rows, and
         # a row that has succeeded stays a result whatever a later reply lists.
-        if state and not (items and all(_is_no_record(row) for row in items)):
+        if state and not _has_no_record(items):
             for position, row in enumerate(items):
                 self._waits[position] = position in self._seen_terminal or _waits_for(row)
 
@@ -1776,6 +1781,10 @@ def _is_no_record(row: object) -> bool:
     return isinstance(row, dict) and cast(LoosePayload, row).get("taskType") == "getResponse"
 
 
+def _has_no_record(rows: Sequence[object]) -> bool:
+    return bool(rows) and all(_is_no_record(row) for row in rows)
+
+
 def _waits_for(row: object) -> bool:
     """
     Whether a task waits for this row: one that can still succeed, or one this
@@ -1806,7 +1815,7 @@ class _UnknownTaskClock:
     def check(self, rows: Sequence[object]) -> None:
         if not self._fail_unknown:
             return
-        if not rows or not all(_is_no_record(row) for row in rows):
+        if not _has_no_record(rows):
             self._since = None
             return
         now = time.monotonic()
