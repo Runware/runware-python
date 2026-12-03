@@ -6,8 +6,7 @@ task getResponse has no record of, on both transports.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Awaitable, Callable
 from typing import Any, Literal, cast
 
 import aiohttp
@@ -20,9 +19,8 @@ from ._mocks import MockResponse, MockSession
 from .test_ws_reconnect import FakeConnection, FakeServer
 
 Transport = Literal["rest", "websocket"]
-# What getResponse answers for each poll: rows, or a poll that does not get
-# through (a 503 over REST, a dropped socket over WebSocket).
-Reply = Callable[[float], "list[object] | Literal['fail']"]
+# What getResponse answers for each poll, given the seconds since the first.
+Reply = Callable[[float], "list[object]"]
 
 IMAGE: dict[str, Any] = {
     "taskType": "imageInference",
@@ -63,14 +61,12 @@ class _Api:
         self.first: float | None = None
         self.polls: list[float] = []
 
-    def answer(self, task_uuid: str) -> list[object] | Literal["fail"]:
+    def answer(self, task_uuid: str) -> list[object]:
         if self.first is None:
             self.first = self.clock["now"]
         seconds = self.clock["now"] - self.first
         self.polls.append(seconds)
         rows = self.reply(seconds)
-        if rows == "fail":
-            return rows
         return [{**cast(dict[str, Any], row), "taskUUID": task_uuid} if isinstance(row, dict) else row for row in rows]
 
     def elapsed(self) -> float:
@@ -93,8 +89,7 @@ class _RestSession(MockSession):
         task = cast(list[dict[str, Any]], kwargs["json"])[0]
         if task["taskType"] != "getResponse":
             return MockResponse(payload=_Api.acknowledge(task))
-        rows = self.api.answer(task["taskUUID"])
-        return MockResponse(status=503) if rows == "fail" else MockResponse(payload={"data": rows})
+        return MockResponse(payload={"data": self.api.answer(task["taskUUID"])})
 
 
 def _client(transport: Transport, api: _Api) -> Runware:
@@ -103,8 +98,7 @@ def _client(transport: Transport, api: _Api) -> Runware:
         return Runware(
             api_key="sk-test",
             transport="rest",
-            max_retries=1,
-            retry_delay=1,
+            max_retries=0,
             dependencies=RuntimeDependencies(session=cast(aiohttp.ClientSession, cast(object, session))),
         )
 
@@ -114,11 +108,7 @@ def _client(transport: Transport, api: _Api) -> Runware:
         if task["taskType"] != "getResponse":
             conn.deliver(_Api.acknowledge(task))
             return
-        rows = api.answer(task["taskUUID"])
-        if rows == "fail":
-            conn.drop()
-            return
-        conn.deliver({"data": rows})
+        conn.deliver({"data": api.answer(task["taskUUID"])})
 
     server.handler = handle
     return Runware(
@@ -192,24 +182,6 @@ class TestATaskGetResponseHasNoRecordOf:
         )
         assert _not_found(outcome) == ("notFound", "typo")
         assert 50 <= api.elapsed() < 70
-
-    @pytest.mark.asyncio
-    async def test_result_starts_the_count_over_after_a_poll_that_had_to_go_out_again(
-        self, transport: Transport, fake_clock: dict[str, float],
-    ) -> None:
-        failed: list[bool] = []
-
-        def reply(seconds: float) -> list[object] | Literal["fail"]:
-            if seconds < 20 or failed:
-                return [NO_RECORD]
-            failed.append(True)
-            return "fail"
-
-        outcome, api = await _with_api(transport, fake_clock, reply, lambda client: client.result("typo"))
-        assert _not_found(outcome) == ("notFound", "typo")
-        assert failed
-        assert 50 <= api.elapsed() < 70
-        assert len([s for s in api.polls if 20 <= s < 30]) == 2
 
     @pytest.mark.asyncio
     async def test_result_reads_a_reply_with_any_row_of_the_task_as_a_record_of_it(
@@ -340,6 +312,34 @@ class TestOverRestOnly:
         assert api.elapsed() >= 60
 
     @pytest.mark.asyncio
+    async def test_keeps_the_row_positions_of_the_acknowledgment(self, fake_clock: dict[str, float]) -> None:
+        api = _Api(fake_clock, lambda _: [None, _done("i1"), _done("i2")])
+
+        class AckWithRows(_RestSession):
+            def post(self, url: str, **kwargs: Any) -> MockResponse:
+                task = cast(list[dict[str, Any]], kwargs["json"])[0]
+                if task["taskType"] == "getResponse":
+                    return super().post(url, **kwargs)
+                rows = [None, {**_done("i1"), "taskUUID": task["taskUUID"]}, {**RUNNING, "taskUUID": task["taskUUID"]}]
+                return MockResponse(payload={"data": rows})
+
+        client = Runware(
+            api_key="sk-test",
+            transport="rest",
+            max_retries=0,
+            dependencies=RuntimeDependencies(session=cast(aiohttp.ClientSession, cast(object, AckWithRows(api)))),
+        )
+        seen: list[Any] = []
+        try:
+            results = await asyncio.wait_for(client.run(
+                {**IMAGE, "numberResults": 2}, RunOptions(on_result=lambda row: seen.append(row["imageUUID"])),
+            ), 20)
+            assert [row["imageUUID"] for row in results] == ["i1", "i2"]
+            assert seen == ["i1", "i2"]
+        finally:
+            await client.close()
+
+    @pytest.mark.asyncio
     async def test_reads_a_null_row_as_an_empty_one_and_does_not_wait_for_it(
         self, fake_clock: dict[str, float],
     ) -> None:
@@ -350,142 +350,19 @@ class TestOverRestOnly:
         assert len(api.polls) == 1
 
 
-class _YieldingConnection(FakeConnection):
-    """Gives the event loop turns after each send, as a real socket can."""
-
-    async def send(self, data: str) -> None:
-        await super().send(data)
-        for _ in range(10):
-            await asyncio.sleep(0)
-
-
-class _YieldingServer(FakeServer):
-    async def connect(self, url: str) -> FakeConnection:
-        if self.down:
-            raise OSError("network down")
-        conn = _YieldingConnection(self, len(self.sockets) + 1)
-        self.sockets.append(conn)
-        return conn
-
-
-@contextmanager
-def _short_poll_waits(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def _short_poll_waits(monkeypatch: pytest.MonkeyPatch) -> None:
     """Waits a moment of real time for a poll reply, rather than several seconds."""
     import runware.client as client_module
 
-    finished_within = client_module._finished_within  # pyright: ignore[reportPrivateUsage]
+    finished_within = client_module._finished_within
 
     async def short(future: asyncio.Future[Any], cancel_event: asyncio.Event | None, within: float) -> bool:
         return await finished_within(future, cancel_event, min(within, 0.3))
 
-    with monkeypatch.context() as patch:
-        patch.setattr(client_module, "_finished_within", short)
-        yield
+    monkeypatch.setattr(client_module, "_finished_within", short)
 
 
 class TestOverWebSocketOnly:
-    @pytest.mark.asyncio
-    async def test_result_keeps_the_count_across_a_poll_held_for_a_reconnect(
-        self, fake_clock: dict[str, float],
-    ) -> None:
-        api = _Api(fake_clock, lambda s: [NO_RECORD])
-        server = _YieldingServer()
-
-        def network_back() -> None:
-            server.down = False
-
-        def handle(task: dict[str, Any], conn: FakeConnection) -> None:
-            conn.deliver({"data": api.answer(task["taskUUID"])})
-            if _between(api.polls[-1]):
-                server.down = True
-                conn.drop()
-                _ = asyncio.get_running_loop().call_later(0.1, network_back)
-
-        server.handler = handle
-        client = Runware(
-            api_key="sk-test",
-            transport="websocket",
-            retry_delay=10,
-            dependencies=RuntimeDependencies(ws_connect=server.connect),  # pyright: ignore[reportArgumentType]
-        )
-        try:
-            with pytest.raises(RunwareError) as caught:
-                _ = await asyncio.wait_for(client.result("typo"), 20)
-            assert (caught.value.code, caught.value.task_uuid) == ("notFound", "typo")
-            assert len(server.sockets) > 1
-            assert 30 <= api.elapsed() < 40
-        finally:
-            await client.close()
-
-    @pytest.mark.asyncio
-    async def test_result_starts_the_count_over_when_a_held_poll_is_lost_on_the_next_connection(
-        self, fake_clock: dict[str, float],
-    ) -> None:
-        api = _Api(fake_clock, lambda s: [NO_RECORD])
-        server = FakeServer()
-        stage: list[str] = []
-
-        def network_back() -> None:
-            server.down = False
-
-        def handle(task: dict[str, Any], conn: FakeConnection) -> None:
-            if stage == ["outage"]:
-                # The held poll goes out on the new connection, which drops before answering.
-                stage.append("lost")
-                conn.drop()
-                return
-            conn.deliver({"data": api.answer(task["taskUUID"])})
-            if _between(api.polls[-1]) and not stage:
-                stage.append("outage")
-                server.down = True
-                conn.drop()
-                _ = asyncio.get_running_loop().call_later(0.1, network_back)
-
-        server.handler = handle
-        client = Runware(
-            api_key="sk-test",
-            transport="websocket",
-            retry_delay=10,
-            dependencies=RuntimeDependencies(ws_connect=server.connect),  # pyright: ignore[reportArgumentType]
-        )
-        try:
-            with pytest.raises(RunwareError) as caught:
-                _ = await asyncio.wait_for(client.result("typo"), 20)
-            assert (caught.value.code, caught.value.task_uuid) == ("notFound", "typo")
-            assert stage == ["outage", "lost"]
-            assert 60 <= api.elapsed() < 70
-        finally:
-            await client.close()
-
-    @pytest.mark.asyncio
-    async def test_result_keeps_the_count_across_a_poll_held_after_its_write_failed(
-        self, fake_clock: dict[str, float],
-    ) -> None:
-        api = _Api(fake_clock, lambda s: [NO_RECORD])
-        server = FakeServer()
-
-        def handle(task: dict[str, Any], conn: FakeConnection) -> None:
-            conn.deliver({"data": api.answer(task["taskUUID"])})
-            if _between(api.polls[-1]):
-                # The socket dies unnoticed, so the next poll's write fails and the transport holds it.
-                conn.dead = True
-
-        server.handler = handle
-        client = Runware(
-            api_key="sk-test",
-            transport="websocket",
-            retry_delay=10,
-            dependencies=RuntimeDependencies(ws_connect=server.connect),  # pyright: ignore[reportArgumentType]
-        )
-        try:
-            with pytest.raises(RunwareError) as caught:
-                _ = await asyncio.wait_for(client.result("typo"), 20)
-            assert (caught.value.code, caught.value.task_uuid) == ("notFound", "typo")
-            assert len(server.sockets) > 1
-            assert 30 <= api.elapsed() < 40
-        finally:
-            await client.close()
-
     @pytest.mark.asyncio
     async def test_result_starts_the_count_over_on_a_reply_a_later_frame_replaces(
         self, fake_clock: dict[str, float],
@@ -537,7 +414,8 @@ class TestOverWebSocketOnly:
             dependencies=RuntimeDependencies(ws_connect=server.connect),  # pyright: ignore[reportArgumentType]
         )
         try:
-            with _short_poll_waits(monkeypatch), pytest.raises(RunwareError) as caught:
+            _short_poll_waits(monkeypatch)
+            with pytest.raises(RunwareError) as caught:
                 _ = await asyncio.wait_for(client.result("typo"), 20)
             assert (caught.value.code, caught.value.task_uuid) == ("notFound", "typo")
             assert unanswered

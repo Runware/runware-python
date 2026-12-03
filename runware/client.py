@@ -1092,7 +1092,7 @@ class Runware:
 
         collector = _AsyncCollector(expected_count, options)
         if initial_response is not None:
-            collector.ingest(_extract_items(initial_response), state=True)
+            collector.ingest(_extract_rows(initial_response), state=True)
             _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
             if collector.done():
                 return collector.sorted_results()
@@ -1135,9 +1135,7 @@ class Runware:
             try:
                 poll_response = await self._rest_transport.send_request(
                     poll_payload,
-                    RequestOptions(
-                        timeout=inner_timeout, cancel_event=cancel_event, on_retry=clock.restart,
-                    ),
+                    RequestOptions(timeout=inner_timeout, cancel_event=cancel_event),
                 )
             except RunwareError as error:
                 # The poll failed, not the task, which may be running.
@@ -1365,10 +1363,6 @@ class Runware:
                     "taskUUID": task_uuid,
                 }
                 await self._ws_transport.send_request(poll_payload)
-                # A poll goes out on this connection, or on the next one when
-                # the transport holds it. Answered on any later one, it was sent
-                # again after a drop, so it did not get through.
-                sent_on = self._ws_transport.connections + (1 if self._ws_transport.is_held(task_uuid) else 0)
 
                 # Wait briefly for poll response. If the server doesn't reply,
                 # we still want to bound the loop iteration so we re-check
@@ -1383,7 +1377,7 @@ class Runware:
                 raise_terminal_error()
 
                 _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
-                if not answered or self._ws_transport.connections != sent_on:
+                if not answered:
                     clock.restart()
                 if answered and not collector.done():
                     clock.check(last_reply)

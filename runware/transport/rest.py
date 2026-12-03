@@ -186,11 +186,6 @@ class RestTransport:
                 return self._should_retry(error)
             return _was_refused(error) or _never_reached_server(error)
 
-        def on_retry(error: BaseException, attempt: int, delay_ms: int) -> None:
-            self._log_retry(error, attempt, delay_ms)
-            if options is not None and options.on_retry is not None:
-                options.on_retry()
-
         try:
             return await with_retry(
                 attempt,
@@ -199,7 +194,7 @@ class RestTransport:
                 retry_strategy=self._config.retry_strategy,
                 cancel_event=cancel_event,
                 should_retry=should_retry,
-                on_retry=on_retry,
+                on_retry=self._log_retry,
                 min_delay_ms=(
                     round(ASYNC_RESEND_MIN_AGE_SECONDS * 1000) if has_async_submission else 0
                 ),
