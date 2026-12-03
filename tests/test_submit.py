@@ -251,6 +251,39 @@ class TestOverRest:
             await client.close()
 
     @pytest.mark.asyncio
+    async def test_run_keeps_waiting_past_30_s_for_a_task_get_response_has_no_record_of(
+        self, fake_clock: dict[str, float],
+    ) -> None:
+        # The API took the task, so run() waits for it rather than failing
+        # while it runs and is billed.
+        session = MockSession()
+        _queue(session, _ack(), *[_poll(_UNKNOWN)] * 15, _poll(_row("success", "i1")))
+        client = _rest(session)
+        started = fake_clock["now"]
+        try:
+            results = await client.run({**IMAGE, "deliveryMethod": "async"})
+            assert [item["imageUUID"] for item in results] == ["i1"]
+            assert fake_clock["now"] - started > 30
+        finally:
+            await client.close()
+
+    @pytest.mark.asyncio
+    async def test_run_keeps_waiting_past_30_s_for_a_sync_task_handed_off_still_processing(
+        self, fake_clock: dict[str, float],
+    ) -> None:
+        session = MockSession()
+        handed_off = MockResponse(payload={"data": [{**_row("processing"), "taskUUID": "t"}]})
+        _queue(session, handed_off, *[_poll(_UNKNOWN)] * 15, _poll(_row("success", "i1")))
+        client = _rest(session)
+        started = fake_clock["now"]
+        try:
+            results = await client.run({**IMAGE, "taskUUID": "t", "deliveryMethod": "sync"})
+            assert [item["imageUUID"] for item in results] == ["i1"]
+            assert fake_clock["now"] - started > 30
+        finally:
+            await client.close()
+
+    @pytest.mark.asyncio
     async def test_keeps_waiting_past_30_s_for_a_task_it_knows_that_is_still_processing(
         self, fake_clock: dict[str, float],
     ) -> None:
@@ -436,6 +469,31 @@ class TestOverWebSocket:
                 _ = await client.result("typo")
             assert (caught.value.code, caught.value.task_uuid) == ("notFound", "typo")
             assert 30 <= fake_clock["now"] - started < 40
+        finally:
+            await client.close()
+
+    @pytest.mark.asyncio
+    async def test_run_keeps_waiting_past_30_s_for_a_task_get_response_has_no_record_of(
+        self, fake_clock: dict[str, float],
+    ) -> None:
+        server = FakeServer()
+        polls: list[int] = []
+
+        def handle(task: dict[str, Any], conn: FakeConnection) -> None:
+            if task["taskType"] == "getResponse":
+                polls.append(1)
+                row = _UNKNOWN if len(polls) <= 15 else _row("success", "i1")
+                conn.deliver({"data": [{**row, "taskUUID": task["taskUUID"]}]})
+                return
+            conn.deliver({"data": [{"taskType": task["taskType"], "taskUUID": task["taskUUID"]}]})
+
+        server.handler = handle
+        client = _ws(server)
+        started = fake_clock["now"]
+        try:
+            results = await client.run({**IMAGE, "deliveryMethod": "async"})
+            assert [item["imageUUID"] for item in results] == ["i1"]
+            assert fake_clock["now"] - started > 30
         finally:
             await client.close()
 

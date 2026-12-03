@@ -6,7 +6,6 @@ import asyncio
 import contextlib
 import time
 import uuid
-from collections.abc import Sequence
 from typing import Any, Self, TypeVar, cast, overload
 
 import aiohttp
@@ -127,6 +126,8 @@ _RECOVERY_NOT_FOUND_SECONDS = 30.0
 # getResponse answers a taskUUID it has no record of with a row of its own
 # type, processing, for as long as it is asked. A task it knows shows its own
 # type within a second of its ACK, so one unknown for this long is not coming.
+# Only result() gives up on it: run() saw the API take the task, and failing
+# would leave it running and billed while the caller sends it again.
 _UNKNOWN_TASK_SECONDS = 30.0
 
 class Runware:
@@ -1085,14 +1086,13 @@ class Runware:
         if self._rest_transport is None:
             raise RuntimeError("REST transport unavailable on a REST-selected code path")
         cancel_event = options.cancel_event if options else None
-        clock = _UnknownTaskClock(task_uuid, fail_unknown=fail_unknown)
         poll_timeout_seconds = (
             (options.timeout if options else None) or self._config.poll_timeout
         ) / 1000.0
 
         collector = _AsyncCollector(expected_count, options)
         if initial_response is not None:
-            collector.ingest(_extract_rows(initial_response), state=True)
+            collector.ingest(_extract_items(initial_response), state=True)
             _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
             if collector.done():
                 return collector.sorted_results()
@@ -1144,13 +1144,13 @@ class Runware:
                         error, [{"taskType": task_type, "taskUUID": task_uuid}], "getResponse",
                     )
                 raise
-            rows = _extract_rows(poll_response)
-            collector.ingest(rows, state=True)
+            items = _extract_items(poll_response)
+            collector.ingest(items, state=True)
             _maybe_raise_item_errors(
                 collector, task_type=task_type, task_uuid=task_uuid
             )
-            if not collector.done():
-                clock.check(rows)
+            if fail_unknown:
+                _raise_if_unknown_task(items, task_uuid, start)
             poll_number += 1
             delay = _next_poll_delay(poll_number, delay)
 
@@ -1288,8 +1288,7 @@ class Runware:
         _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
         if collector.done():
             return collector.sorted_results()
-        last_reply: list[object] = []
-        clock = _UnknownTaskClock(task_uuid, fail_unknown=fail_unknown)
+        last_reply: list[LoosePayload] = []
 
         def on_frame(response: WireFrame) -> None:
             errors_raw = response.get("error") or response.get("errors")
@@ -1309,13 +1308,8 @@ class Runware:
                 terminal_error["err"] = err
                 poll_wake.set()
                 return
-            last_reply[:] = _extract_rows(response)
+            last_reply[:] = _extract_items(response)
             collector.ingest(last_reply, state=True)
-            # Any reply with a record of the task starts the count over, also
-            # one a later frame replaces before the check, such as the reply
-            # to another wait on the same task.
-            if not _has_no_record(last_reply):
-                clock.restart()
             poll_wake.set()
 
         def raise_terminal_error() -> None:
@@ -1369,7 +1363,7 @@ class Runware:
                 # cancel / timeout regularly.
                 wake_task = asyncio.create_task(poll_wake.wait())
                 try:
-                    answered = await _finished_within(wake_task, cancel_event, delay + 5.0)
+                    _ = await _finished_within(wake_task, cancel_event, delay + 5.0)
                 finally:
                     if not wake_task.done():
                         _ = wake_task.cancel()
@@ -1377,10 +1371,8 @@ class Runware:
                 raise_terminal_error()
 
                 _maybe_raise_item_errors(collector, task_type=task_type, task_uuid=task_uuid)
-                if not answered:
-                    clock.restart()
-                if answered and not collector.done():
-                    clock.check(last_reply)
+                if fail_unknown:
+                    _raise_if_unknown_task(last_reply, task_uuid, start)
 
                 poll_number += 1
                 delay = _next_poll_delay(poll_number, delay)
@@ -1571,12 +1563,9 @@ class _AsyncCollector:
         self._options: RunOptions | None = options
         self._any_item_is_terminal: bool = any_item_is_terminal
         self._results: dict[str | int, LoosePayload] = {}
-        self._rows: int = 0
         # getResponse lists a row per result from the start, so a task read
-        # without its numberResults still waits for every one. Keyed by the
-        # row's position, whether the task waits for that row. A shorter reply
-        # leaves the rows past its end as they were.
-        self._waits: dict[int, bool] = {}
+        # without its numberResults still waits for every one.
+        self._rows: int = 0
         self._seen_progress: dict[str | int, float] = {}
         self._seen_terminal: set[str | int] = set()
         # Per-item errors accumulated across `ingest()` calls. Drained by the
@@ -1604,18 +1593,14 @@ class _AsyncCollector:
         with contextlib.suppress(Exception):
             self._options.on_progress(item)
 
-    def ingest(self, items: Sequence[object], *, state: bool = False) -> None:
+    def ingest(self, items: list[LoosePayload], *, state: bool = False) -> None:
         """
         ``state`` marks a getResponse reply, which lists every row of the task
         in the same order each time. Its rows are known by position, since a
         text result carries no id of its own.
         """
-        if not state:
-            self._rows = max(self._rows, len(items))
-        for position, row in enumerate(items):
-            if not isinstance(row, dict):
-                continue
-            item = cast(LoosePayload, row)
+        self._rows = max(self._rows, len(items))
+        for position, item in enumerate(items):
             key = position if state else self._stable_id(item)
             # An error item (status='error') is terminal — fire on_result for
             # it so the user sees the partial outcome, record the error for the
@@ -1644,11 +1629,6 @@ class _AsyncCollector:
                 continue
             self._seen_progress[progress_key] = progress
             self._safe_on_progress(item)
-        # A reply with no record of the task says nothing about its rows, and
-        # a row that has succeeded stays a result whatever a later reply lists.
-        if state and not _has_no_record(items):
-            for position, row in enumerate(items):
-                self._waits[position] = position in self._seen_terminal or _waits_for(row)
 
     @classmethod
     def _stable_id(cls, item: LoosePayload) -> str | int | None:
@@ -1662,8 +1642,7 @@ class _AsyncCollector:
         return None
 
     def done(self) -> bool:
-        rows = max(self._rows, sum(self._waits.values()))
-        return len(self._seen_terminal) >= max(self._expected, rows)
+        return len(self._seen_terminal) >= max(self._expected, self._rows)
 
     def sorted_results(self) -> list[LoosePayload]:
         # When all keys are ints (resultIndex, or a row's position in a
@@ -1770,61 +1749,18 @@ def _is_terminal(item: LoosePayload) -> bool:
     return False
 
 
-def _is_no_record(row: object) -> bool:
-    # A row this client cannot read is no proof that getResponse lacks the task.
-    return isinstance(row, dict) and cast(LoosePayload, row).get("taskType") == "getResponse"
-
-
-def _has_no_record(rows: Sequence[object]) -> bool:
-    return bool(rows) and all(_is_no_record(row) for row in rows)
-
-
-def _waits_for(row: object) -> bool:
-    """
-    Whether a task waits for this row: one that can still succeed, or one this
-    client cannot read. Waiting for any other row would never end. A null row
-    reads as an empty one.
-    """
-    if not isinstance(row, dict):
-        return row is not None
-    item = cast(LoosePayload, row)
-    return not _is_no_record(item) and item.get("status") in ("success", "processing")
-
-
-class _UnknownTaskClock:
-    """
-    Times the replies with no record of a task, in a row. Only ``result()``
-    fails on them: ``run()`` saw the API take the task, and failing
-    would leave it running and billed while the caller sends it again.
-    """
-
-    def __init__(self, task_uuid: str, *, fail_unknown: bool) -> None:
-        self._task_uuid: str = task_uuid
-        self._fail_unknown: bool = fail_unknown
-        self._since: float | None = None
-
-    def restart(self) -> None:
-        self._since = None
-
-    def check(self, rows: Sequence[object]) -> None:
-        if not self._fail_unknown:
-            return
-        if not _has_no_record(rows):
-            self._since = None
-            return
-        now = time.monotonic()
-        if self._since is None:
-            self._since = now
-            return
-        if now - self._since < _UNKNOWN_TASK_SECONDS:
-            return
-        raise create_runware_error(
-            "taskNotFound",
-            (
-                f"getResponse has had no record of task {self._task_uuid} for "
-                f"{_UNKNOWN_TASK_SECONDS:.0f}s. Check the taskUUID."
-            ),
-        )
+def _raise_if_unknown_task(items: list[LoosePayload], task_uuid: str, started: float) -> None:
+    if not items or items[0].get("taskType") != "getResponse":
+        return
+    if time.monotonic() - started < _UNKNOWN_TASK_SECONDS:
+        return
+    raise create_runware_error(
+        "taskNotFound",
+        (
+            f"getResponse has no record of task {task_uuid} after "
+            f"{_UNKNOWN_TASK_SECONDS:.0f}s of polling. Check the taskUUID."
+        ),
+    )
 
 
 def _next_poll_delay(poll_number: int, current: float) -> float:
@@ -1902,18 +1838,17 @@ async def _await_with_cancel(
             cancel_task.cancel()
 
 
-def _extract_rows(response: WireFrame | object) -> list[object]:
-    """The rows of a reply, those that are not objects included."""
+def _extract_items(response: WireFrame | object) -> list[LoosePayload]:
     if isinstance(response, dict):
         obj = cast(dict[str, object], response)
         if "errors" in obj or "error" in obj:
             raise parse_api_error(obj)
         data = obj.get("data")
-        return cast(list[object], data) if isinstance(data, list) else []
+        if isinstance(data, list):
+            data_list = cast(list[object], data)
+            return [cast(LoosePayload, item) for item in data_list if isinstance(item, dict)]
+        return []
     if isinstance(response, list):
-        return cast(list[object], response)
+        resp_list = cast(list[object], response)
+        return [cast(LoosePayload, item) for item in resp_list if isinstance(item, dict)]
     return []
-
-
-def _extract_items(response: WireFrame | object) -> list[LoosePayload]:
-    return [cast(LoosePayload, item) for item in _extract_rows(response) if isinstance(item, dict)]
