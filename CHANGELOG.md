@@ -1,0 +1,64 @@
+# Changelog
+
+## 2.1.0
+
+### Fixed
+
+- An async request the API turned down over REST, such as an invalid parameter or missing credits, said the task "may still be running" and pointed at `getResponse`. It now comes back as the API's own error.
+
+## 2.0.0
+
+### Added
+
+- `SyncRunware`, a blocking client. It takes the same arguments as `Runware` and has every method of it without `await`, keeps the WebSocket open between calls and can be shared between threads. See [Blocking client](https://github.com/Runware/runware-python#blocking-client).
+- `submit()` sends a task and returns once the API has accepted it. `result()` waits for its results as `run()` does, with what `submit()` returned or with the taskUUID alone, from the same process or another. `SyncRunware` has both. See [Submit now, collect later](https://github.com/Runware/runware-python#submit-now-collect-later).
+- Every error of `run()`, `submit()` and `result()` includes the task's `task_uuid`, so `client.result(error.task_uuid)` collects a task whose wait was cancelled.
+- `run()` accepts the per-model TypedDicts, such as `BflFlux2Klein9bParams`, through one union per task type (`ImageInferenceModelParams`).
+- When the connection drops before the reply of a sync task, `run()` reads the result back with `getTaskDetails`, for a single inference task with one result.
+- `safety.blockContent` moderates the request's text and input images before generation, and rejects a flagged request with no charge.
+- `usage["promptTokensDetails"]` and `usage["completionTokensDetails"]`.
+- `includeUsage` and `usage` on GPT-Image-2.5 Flare, GPT-Image-2.5 Sunburst, GPT-Image-2.6 Flare, GPT-Image-2.6 Sunburst, MiniMax H3 Image, MiniMax H3 Image Highspeed, Nano Banana 2 Lite and Nano Banana 2.1.
+- Parameter and result types for these models. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+  - Gemini 3.8 Flash TTS (`google:gemini@3.8-flash-tts`)
+  - HeyGen Avatar 6 (`heygen:avatar@6`)
+  - HeyGen Avatar 6 Turbo (`heygen:avatar@6-turbo`)
+  - Ideogram 4.6 (`ideogram:4.6@0`)
+  - Ideogram 4.6 Precise Edit (`ideogram:4.6@precise-edit`)
+  - Kling IMAGE 4.0 (`klingai:kling-image@4.0`)
+  - Lyria 3 Clip (`google:lyria@3-clip`)
+  - Lyria 3 Pro (`google:lyria@3-pro`)
+  - P-Video-2-Pro-Lipsync (`prunaai:p-video@2-pro-lipsync`)
+
+### Changed
+
+- **Breaking:** a network failure raises a `RunwareError` with code `connection` and the original error as its `__cause__`, instead of an aiohttp error, so `except aiohttp.ClientError` no longer catches it.
+- **Breaking:** a sync task, or an async text or audio task, that times out fails with `retryable=False` instead of being sent again, since it may be running. The SDK sent it again before, and it could run and be billed twice.
+- `ViduQ3TurboParams` is one TypedDict that checks its fields. It was two TypedDicts that accepted anything.
+
+### Deprecated
+
+- `usage["thinkingTokens"]`, in favor of `usage["completionTokensDetails"]["reasoningTokens"]`.
+
+### Removed
+
+- **Breaking:** `ViduQ3TurboParamsVariant1` and `ViduQ3TurboParamsVariant2`. Use `ViduQ3TurboParams`.
+- Types for these models:
+  - GPT Image 1 Mini (`openai:1@2`), deactivated on December 1, 2026
+  - GPT Image 1.5 (`openai:4@1`), deactivated on December 1, 2026
+  - MiniMax M2.7 (`minimax:m2.7@0`), removed on November 18, 2026
+  - MiniMax M2.7 Highspeed (`minimax:m2.7@highspeed`), removed on November 18, 2026
+
+### Fixed
+
+- An error raised after a task may have started has `retryable=False`, the `task_uuid` and the request that reads the result, so code that retries on `retryable` never runs a task twice.
+- A request held during a WebSocket reconnect that was never sent fails as retryable, and its message says so.
+- A text stream no longer shows `�` where a multi-byte character, such as an accented letter or an emoji, was split between two network reads.
+- A text task with `numberResults` above 1 no longer hangs. Its results share one taskUUID, and the SDK counted them as one.
+- A `RunwareError` can be unpickled, so an error in a `multiprocessing` worker no longer hangs the pool.
+- `close()` after `disconnect()` and a later call closes the reopened connection.
+- When the API key is rejected while requests wait for the connection, they fail with `authFailed`.
+- An authentication reply that arrives after `disconnect()` no longer makes every later `connect()` fail.
+
+## Earlier versions
+
+Releases before 2.0.0 have no entry here. Their notes, from 1.10.0, are on the GitHub releases.
