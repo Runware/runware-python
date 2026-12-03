@@ -72,6 +72,7 @@ class WebSocketTransport:
         self._in_flight: dict[str, _InFlightRequest] = {}
         self._connected: bool = False
         self._connected_at: float | None = None
+        self._connections: int = 0
         self._key_rejected: bool = False
         self._should_reconnect: bool = False
         self._is_reconnecting: bool = False
@@ -97,6 +98,11 @@ class WebSocketTransport:
     def connected_at(self) -> float | None:
         """`time.monotonic()` of the last successful authentication."""
         return self._connected_at
+
+    @property
+    def connections(self) -> int:
+        """How many connections have authenticated so far."""
+        return self._connections
 
     async def connect(self) -> None:
         """Open the WebSocket and authenticate. No-op when already connected."""
@@ -304,6 +310,7 @@ class WebSocketTransport:
 
         self._connected = True
         self._connected_at = time.monotonic()
+        self._connections += 1
         self._last_activity_ms = time.monotonic() * 1000
         self._receive_task = asyncio.create_task(self._receive_loop())
         self._heartbeat_task = asyncio.create_task(self._heartbeat_loop())

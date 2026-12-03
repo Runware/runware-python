@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1
+
+### Fixed
+
+- `run()` no longer fails with `notFound` when `getResponse` has had no record of the task for 30 seconds. The API took the task, which keeps running and is billed whether or not `run()` waits for it.
+- `result()` fails with `notFound` only after 30 seconds in a row of replies with no record of the task. It counted from the start of the wait and read only the first row of each reply.
+
 ## 2.1.0
 
 ### Fixed

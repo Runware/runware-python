@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TypedDict
 
@@ -13,6 +14,8 @@ class RequestOptions:
 
     timeout: int | None = None
     cancel_event: asyncio.Event | None = None
+    # Called when an attempt failed and the request is about to go out again.
+    on_retry: Callable[[], None] | None = None
 
 
 class WireFrame(TypedDict, total=False):
