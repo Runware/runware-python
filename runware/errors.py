@@ -107,6 +107,8 @@ _SERVER_ERROR_CODES: set[str] = {
     "defaultError",
     "unrecognizedResponse",
     "errorRetrievingAccountManagement",
+    "serviceOverloaded",
+    "temporarilyUnavailable",
 }
 
 _NOT_FOUND_CODES: set[str] = {
@@ -117,6 +119,7 @@ _NOT_FOUND_CODES: set[str] = {
 
 _PROVIDER_CODES: set[str] = {
     "inferenceError",
+    "invalidProviderResponse",
     "processingFailed",
     "taskFailed",
     "downloadFailed",
