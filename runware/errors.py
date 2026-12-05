@@ -94,10 +94,21 @@ _AUTH_CODES: set[str] = {
     "organizationDisabled",
     "workspaceSuspended",
     "workspaceDisabled",
+    "modelUploadNotEnabled",
+}
+
+_RATE_LIMIT_CODES: set[str] = {
+    "rateLimitExceeded",
+    "rateLimited",
+    "concurrentRequestLimitExceeded",
+    "throttleForAccountsWithoutPaymentMethod",
+    "throttleForAccountsWithLowCreditBalance",
 }
 
 _SERVER_ERROR_CODES: set[str] = {
     "internalServerError",
+    "internalError",
+    "serverError",
     "serviceUnavailable",
     "serverUnavailable",
     "modelRouterUnavailable",
@@ -106,9 +117,16 @@ _SERVER_ERROR_CODES: set[str] = {
     "undefinedError",
     "defaultError",
     "unrecognizedResponse",
+    "unknownErrorWhileReadingResults",
     "errorRetrievingAccountManagement",
+    "errorRetrievingUsage",
     "serviceOverloaded",
     "temporarilyUnavailable",
+    "failedToCreateWatermarkFromText",
+    "modelDeletionFailed",
+    "modelProcessingError",
+    "trainingQueueFailed",
+    "trainingResultUnavailable",
 }
 
 _NOT_FOUND_CODES: set[str] = {
@@ -128,7 +146,56 @@ _PROVIDER_CODES: set[str] = {
     "modelUnavailable",
     "modelDisabled",
     "modelNotReady",
+    "loraModelNotReady",
+    "hiresFixModelUnavailable",
+    "serviceBFLUnavailable",
+    "failedCheckpointDownload",
+    "promptEnhanceFailed",
+    "datasetLoadFailed",
+    "trainingFailed",
+    "upstreamAuth",
     "mediaStorageFileCouldNotBeMoved",
+}
+
+_VALIDATION_CODES: set[str] = {
+    "unknownParameter",
+    "incompatibleParameters",
+    "mismatchProviderSettingsProvider",
+    "unknownProviderSettingsProvider",
+    "transparentModelMismatch",
+    "modelOwnershipValidationError",
+    "modelAlreadyExists",
+    "validationFailed",
+    "mediaUnreachable",
+    "failedToTransferImage",
+    "fetchFailed",
+    "modelDownloadError",
+    "modelBadRequest",
+    "providerBadRequest",
+    "providerUnprocessableEntity",
+    "providerRequiredParameter",
+    "providerUnsupportedParameter",
+    "tooManyApiKeys",
+    "invalidApiKeys",
+    "byokModelNotSupportedForProvider",
+    "failedLoraLoad",
+    "incompatibleFrameImageAspectRatio",
+    "kontextMissingDimensionsOrReferenceImage",
+    "thirdPartyMissingSeedImage",
+    "maskDimensionMismatch",
+    "maskOutsideEditRegion",
+    "mixedDeliveryMethods",
+    "streamingNotSupported",
+    "safetyModeRequiresCheckContent",
+    "wanAnimatePositivePromptRequiresLora",
+    "voiceLocaleNotSupported",
+    "exceededMediaSizeLimit",
+    "oversizedInlineInput",
+    "datasetContentsTooLarge",
+    "dateRangeTooLarge",
+    "toolNameTooLong",
+    "toolSchemaPropertiesEmpty",
+    "tokenLimitExceeded",
 }
 
 _RETRYABLE_CODES: set[ErrorCode] = {
@@ -164,6 +231,13 @@ def derive_code(raw: str) -> ErrorCode:
     ):
         return "connection"
 
+    # Named codes come before the substring rules, which would read `providerBadRequest`
+    # as a provider failure, `tooManyApiKeys` as auth and
+    # `throttleForAccountsWithLowCreditBalance` as quota.
+    if raw in _VALIDATION_CODES:
+        return "validation"
+    if "RateLimit" in raw or raw in _RATE_LIMIT_CODES:
+        return "rateLimit"
     if (
         "Credits" in raw
         or "Quota" in raw
@@ -173,8 +247,6 @@ def derive_code(raw: str) -> ErrorCode:
         or raw == "environmentPaused"
     ):
         return "quota"
-    if "RateLimit" in raw or raw == "rateLimitExceeded":
-        return "rateLimit"
 
     if raw in _SAFETY_CODES:
         return "safety"
@@ -182,7 +254,7 @@ def derive_code(raw: str) -> ErrorCode:
     if raw in _AUTH_CODES or "ApiKey" in raw:
         return "auth"
 
-    if "Timeout" in raw or raw == "timeout":
+    if "Timeout" in raw or raw.endswith("TimedOut") or raw == "timeout":
         return "timeout"
 
     if raw in _NOT_FOUND_CODES or raw.endswith("NotFound") or raw.endswith("Expired"):
@@ -200,21 +272,15 @@ def derive_code(raw: str) -> ErrorCode:
     if (
         raw.startswith("invalid")
         or raw.startswith("missing")
+        or raw.startswith("required")
         or raw.startswith("conflict")
         or "Conflict" in raw
         or raw.startswith("duplicate")
         or raw.startswith("unsupported")
         or raw.startswith("value")
         or raw.startswith("array")
-        or raw == "unknownParameter"
-        or raw == "incompatibleParameters"
-        or raw == "mismatchProviderSettingsProvider"
-        or raw == "unknownProviderSettingsProvider"
-        or raw == "transparentModelMismatch"
-        or raw == "modelOwnershipValidationError"
-        or raw == "modelAlreadyExists"
         or raw.startswith("max")
-        or raw == "validationFailed"
+        or raw.startswith("tooMany")
         # Every router rejection but `modelRouterUnavailable`, caught above as a server
         # error, names something about the request only the caller can change.
         or raw.startswith("modelRouter")

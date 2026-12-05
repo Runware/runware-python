@@ -65,6 +65,84 @@ class TestDeriveCode:
     def test_known_codes(self, raw: str, expected: str) -> None:
         assert derive_code(raw) == expected
 
+    @pytest.mark.parametrize(
+        "raw, expected, retryable",
+        [
+            ("mediaUnreachable", "validation", False),
+            ("failedToTransferImage", "validation", False),
+            ("fetchFailed", "validation", False),
+            ("modelDownloadError", "validation", False),
+            ("modelBadRequest", "validation", False),
+            ("byokModelNotSupportedForProvider", "validation", False),
+            ("failedLoraLoad", "validation", False),
+            ("incompatibleFrameImageAspectRatio", "validation", False),
+            ("kontextMissingDimensionsOrReferenceImage", "validation", False),
+            ("thirdPartyMissingSeedImage", "validation", False),
+            ("maskDimensionMismatch", "validation", False),
+            ("maskOutsideEditRegion", "validation", False),
+            ("mixedDeliveryMethods", "validation", False),
+            ("streamingNotSupported", "validation", False),
+            ("safetyModeRequiresCheckContent", "validation", False),
+            ("wanAnimatePositivePromptRequiresLora", "validation", False),
+            ("voiceLocaleNotSupported", "validation", False),
+            ("exceededMediaSizeLimit", "validation", False),
+            ("oversizedInlineInput", "validation", False),
+            ("datasetContentsTooLarge", "validation", False),
+            ("dateRangeTooLarge", "validation", False),
+            ("toolNameTooLong", "validation", False),
+            ("toolSchemaPropertiesEmpty", "validation", False),
+            ("tokenLimitExceeded", "validation", False),
+            ("requiredWidthAndHeight", "validation", False),
+            ("requiredFirstFrameForFLF2V", "validation", False),
+            ("requiredOneOfParameters", "validation", False),
+            ("requiredPrompt", "validation", False),
+            ("requiredFrameImages", "validation", False),
+            ("requiredReferenceImages", "validation", False),
+            ("requiredSeedImage", "validation", False),
+            ("tooManyFrames", "validation", False),
+            ("tooManyInputAudioFiles", "validation", False),
+            ("tooManyModels", "validation", False),
+            ("tooManyTools", "validation", False),
+            # A usage report parameter, not the caller's key.
+            ("tooManyApiKeys", "validation", False),
+            ("invalidApiKeys", "validation", False),
+            # The provider turned the request down.
+            ("providerBadRequest", "validation", False),
+            ("providerUnprocessableEntity", "validation", False),
+            ("providerRequiredParameter", "validation", False),
+            ("providerUnsupportedParameter", "validation", False),
+            ("modelUploadNotEnabled", "auth", False),
+            ("rateLimited", "rateLimit", True),
+            ("concurrentRequestLimitExceeded", "rateLimit", True),
+            ("throttleForAccountsWithoutPaymentMethod", "rateLimit", True),
+            # A per-second throttle, not out of credits.
+            ("throttleForAccountsWithLowCreditBalance", "rateLimit", True),
+            ("trainingTimedOut", "timeout", True),
+            ("internalError", "serverError", True),
+            ("serverError", "serverError", True),
+            ("unknownErrorWhileReadingResults", "serverError", True),
+            ("errorRetrievingUsage", "serverError", True),
+            ("failedToCreateWatermarkFromText", "serverError", True),
+            ("modelDeletionFailed", "serverError", True),
+            ("modelProcessingError", "serverError", True),
+            ("trainingQueueFailed", "serverError", True),
+            ("trainingResultUnavailable", "serverError", True),
+            ("loraModelNotReady", "provider", True),
+            ("hiresFixModelUnavailable", "provider", True),
+            ("serviceBFLUnavailable", "provider", True),
+            ("failedCheckpointDownload", "provider", True),
+            ("promptEnhanceFailed", "provider", True),
+            ("datasetLoadFailed", "provider", True),
+            ("trainingFailed", "provider", True),
+            # The provider rejected Runware's credentials, not the caller's.
+            ("upstreamAuth", "provider", True),
+        ],
+    )
+    def test_backend_codes(self, raw: str, expected: str, retryable: bool) -> None:
+        error = RunwareError(raw, "x")
+        assert error.code == expected
+        assert error.retryable is retryable
+
 
 class TestIsRetryable:
     def test_retryable_categories(self) -> None:
