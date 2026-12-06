@@ -68,7 +68,7 @@ class TestDeriveCode:
     @pytest.mark.parametrize(
         "raw, expected, retryable",
         [
-            ("mediaUnreachable", "validation", False),
+            ("unreachableMedia", "validation", False),
             ("failedToTransferImage", "validation", False),
             ("fetchFailed", "validation", False),
             ("modelDownloadError", "validation", False),
