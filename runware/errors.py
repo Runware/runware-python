@@ -71,6 +71,7 @@ _SAFETY_CODES: set[str] = {
     "imageBlocked",
     "moderationFailed",
     "invalidProviderContent",
+    "rejectedContent",
 }
 
 _AUTH_CODES: set[str] = {
@@ -155,6 +156,8 @@ _PROVIDER_CODES: set[str] = {
     "trainingFailed",
     "upstreamAuth",
     "mediaStorageFileCouldNotBeMoved",
+    "unavailableProvider",
+    "failedGeneration",
 }
 
 _VALIDATION_CODES: set[str] = {
@@ -167,6 +170,7 @@ _VALIDATION_CODES: set[str] = {
     "modelAlreadyExists",
     "validationFailed",
     "unreachableMedia",
+    "rejectedRequest",
     "failedToTransferImage",
     "fetchFailed",
     "modelDownloadError",
@@ -254,7 +258,7 @@ def derive_code(raw: str) -> ErrorCode:
     if raw in _AUTH_CODES or "ApiKey" in raw:
         return "auth"
 
-    if "Timeout" in raw or raw.endswith("TimedOut") or raw == "timeout":
+    if "Timeout" in raw or raw.endswith("TimedOut") or raw in ("timeout", "timedOutTask"):
         return "timeout"
 
     if raw in _NOT_FOUND_CODES or raw.endswith("NotFound") or raw.endswith("Expired"):
@@ -499,7 +503,7 @@ def parse_api_error(
         task_uuid=_str_or_none(first.get("taskUUID")),
         model=_str_or_none(first.get("model")) or model,
     )
-    # Set by the SDK's own frames for a task that may have run, never by the API.
+    # Set by the SDK's own frames for a task that may have run, and by the API beside a stable code that cannot be retried.
     if first.get("retryable") is False:
         error.retryable = False
     return error
