@@ -69,6 +69,11 @@ class TestDeriveCode:
         "raw, expected, retryable",
         [
             ("unreachableMedia", "validation", False),
+            ("rejectedContent", "safety", False),
+            ("rejectedRequest", "validation", False),
+            ("unavailableProvider", "provider", True),
+            ("timedOutTask", "timeout", True),
+            ("failedGeneration", "provider", True),
             ("failedToTransferImage", "validation", False),
             ("fetchFailed", "validation", False),
             ("modelDownloadError", "validation", False),
