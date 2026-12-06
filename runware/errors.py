@@ -166,7 +166,7 @@ _VALIDATION_CODES: set[str] = {
     "modelOwnershipValidationError",
     "modelAlreadyExists",
     "validationFailed",
-    "mediaUnreachable",
+    "unreachableMedia",
     "failedToTransferImage",
     "fetchFailed",
     "modelDownloadError",
