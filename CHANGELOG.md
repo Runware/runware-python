@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.2.0
+
+### Added
+
+- Parameter and result types for these models. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+  - FLUX 3.1 Image (`bfl:flux@3.1-image`)
+  - HappyWan (`alibaba:happywan@0`)
+  - HappyWan Prime (`alibaba:happywan@prime`)
+  - Nano Banana (`google:4@1`)
+  - PixVerse V6 Max (`pixverse:pixverse@6-max`)
+  - Recraft Background Remover (`recraft:remove-background@0`)
+
+### Removed
+
+- Types for these models.
+  - Gemini Omni Flash 1.1 (`google:gemini@omni-flash-1.1`), removed on December 3, 2026
+
+### Fixed
+
+- 49 error codes the API sends raised `unknown`. Each raises its category now, such as `validation` for `fetchFailed` and `unreachableMedia`, `serverError` for `modelProcessingError`, `provider` for `serviceBFLUnavailable` and `rateLimit` for `concurrentRequestLimitExceeded`.
+- The codes of a failed task on a model with stable errors raise their category: `rejectedContent` raises `safety`, `rejectedRequest` raises `validation`, `unavailableProvider` and `failedGeneration` raise `provider`, and `timedOutTask` raises `timeout`. When the API says such a failure is not retryable, `retryable` is `False`.
+- A provider's refusal of the request itself, `providerBadRequest`, `providerRequiredParameter`, `providerUnprocessableEntity` or `providerUnsupportedParameter`, raises `validation`, which is not retryable. It raised `provider`, which is.
+- `invalidApiKeys` and `tooManyApiKeys` raise `validation`. They raised `auth`.
+- `throttleForAccountsWithLowCreditBalance` raises `rateLimit`. It raised `quota`.
+
 ## 2.1.2
 
 ### Fixed
