@@ -1,5 +1,5 @@
 """
-AUTO-GENERATED from runware schemas v20261202155143 — do not edit manually.
+AUTO-GENERATED from runware schemas v20261207154312 — do not edit manually.
 
 Re-run `uv run python scripts/generate_types.py` after bumping
 `runware/_schemas_version.py` to refresh.
@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, NotRequired, TypedDict
 
-SCHEMAS_VERSION = "20261202155143"
+SCHEMAS_VERSION = "20261207154312"
 
 TaskType = Literal["3dInference", "audioInference", "caption", "controlNetPreprocess", "imageInference", "imageMasking", "promptEnhance", "removeBackground", "textInference", "tools", "training", "upscale", "vectorize", "videoInference"]
 
@@ -2791,6 +2791,44 @@ class PixverseLipsyncResult(TypedDict, total=False):
     videoDataURI: NotRequired[str]
     NSFWContent: NotRequired[bool]
 
+class PixverseV6MaxParams(TypedDict, total=False):
+    """Inference params for curated model `pixverse:pixverse@6-max` (slug: pixverse-v6-max)."""
+
+    model: Literal['pixverse:pixverse@6-max']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    width: NotRequired[int]
+    height: NotRequired[int]
+    resolution: NotRequired[Literal['360p', '540p', '720p', '1080p']]
+    duration: NotRequired[int]
+    seed: NotRequired[int]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['videoInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class PixverseV6MaxResult(TypedDict, total=False):
+    """Inference result for curated model `pixverse:pixverse@6-max` (slug: pixverse-v6-max)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    seed: NotRequired[int]
+    NSFWContent: NotRequired[bool]
+
 class PixverseV5Params(TypedDict, total=False):
     """Inference params for curated model `pixverse:1@5` (slug: pixverse-v5)."""
 
@@ -5125,6 +5163,42 @@ class AlibabaQwenImageResult(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
 
+class AlibabaHappywanParams(TypedDict, total=False):
+    """Inference params for curated model `alibaba:happywan@0` (slug: alibaba-happywan)."""
+
+    model: Literal['alibaba:happywan@0']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    width: NotRequired[int]
+    height: NotRequired[int]
+    resolution: NotRequired[Literal['480p', '720p', '1080p']]
+    duration: NotRequired[int | str]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['videoInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class AlibabaHappywanResult(TypedDict, total=False):
+    """Inference result for curated model `alibaba:happywan@0` (slug: alibaba-happywan)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+
 class AlibabaQwen3Tts17bCustomvoiceParams(TypedDict, total=False):
     """Inference params for curated model `alibaba:qwen@3-tts-1.7b-customvoice` (slug: alibaba-qwen3-tts-1-7b-customvoice)."""
 
@@ -5450,6 +5524,42 @@ class AlibabaQwen3Tts17bVoicedesignResult(TypedDict, total=False):
     audioBase64Data: NotRequired[str]
     audioDataURI: NotRequired[str]
 
+class AlibabaHappywanPrimeParams(TypedDict, total=False):
+    """Inference params for curated model `alibaba:happywan@prime` (slug: alibaba-happywan-prime)."""
+
+    model: Literal['alibaba:happywan@prime']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    width: NotRequired[int]
+    height: NotRequired[int]
+    resolution: NotRequired[Literal['480p', '720p', '1080p']]
+    duration: NotRequired[int | str]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['videoInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class AlibabaHappywanPrimeResult(TypedDict, total=False):
+    """Inference result for curated model `alibaba:happywan@prime` (slug: alibaba-happywan-prime)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+
 class AlibabaQwenImage20Params(TypedDict, total=False):
     """Inference params for curated model `alibaba:qwen-image@2.0` (slug: alibaba-qwen-image-2-0)."""
 
@@ -5632,8 +5742,8 @@ class AlibabaQwenImageEditParams(TypedDict, total=False):
     inputs: dict[str, object]
     positivePrompt: str
     negativePrompt: NotRequired[str]
-    width: NotRequired[int]
-    height: NotRequired[int]
+    width: int
+    height: int
     seed: NotRequired[int]
     steps: NotRequired[int]
     scheduler: NotRequired[Literal['DDIM', 'DDIMScheduler', 'DDPMScheduler', 'DEISMultistepScheduler', 'Default', 'DPM++', 'DPM++ 2M', 'DPM++ 2M Beta', 'DPM++ 2M Exponential', 'DPM++ 2M Karras', 'DPM++ 2M SDE', 'DPM++ 2M SDE Beta', 'DPM++ 2M SDE Exponential', 'DPM++ 2M SDE Karras', 'DPM++ 2M SDE Uniform', 'DPM++ 2M Uniform', 'DPM++ 3M', 'DPM++ 3M Beta', 'DPM++ 3M Exponential', 'DPM++ 3M Karras', 'DPM++ 3M SDE Uniform', 'DPM++ 3M Uniform', 'DPM++ Beta', 'DPM++ Exponential', 'DPM++ Karras', 'DPM++ SDE', 'DPM++ SDE Beta', 'DPM++ SDE Exponential', 'DPM++ SDE Karras', 'DPM++ Uniform', 'DPM++ Uniform Beta', 'DPM++ Uniform Exponential', 'DPM++ Uniform Karras', 'DPMSolverMultistepInverse', 'DPMSolverMultistepScheduler', 'DPMSolverSinglestepScheduler', 'EDMDPMSolverMultistepScheduler', 'EDMEulerScheduler', 'Euler', 'Euler a', 'Euler Beta', 'Euler Exponential', 'Euler Karras', 'EulerAncestralDiscreteScheduler', 'EulerDiscreteScheduler', 'FlowMatchEulerDiscreteScheduler', 'Heun', 'HeunDiscreteScheduler', 'Heun Karras', 'IPNDMScheduler', 'IPNDM Uniform', 'IPNDM Uniform Beta', 'IPNDM Uniform Exponential', 'IPNDM Uniform Karras', 'KDPM2AncestralDiscreteScheduler', 'KDPM2DiscreteScheduler', 'LCM', 'LCMScheduler', 'LMS', 'LMSDiscreteScheduler', 'LMS Karras', 'PNDMScheduler', 'TCDScheduler', 'UniPC', 'UniPC 2M', 'UniPC 2M Karras', 'UniPC 2M Uniform', 'UniPC 3M', 'UniPC 3M Karras', 'UniPC 3M Uniform', 'UniPC Karras', 'UniPC Uniform', 'UniPC Uniform Beta', 'UniPC Uniform Exponential', 'UniPC Uniform Karras']]
@@ -5819,8 +5929,8 @@ class AlibabaQwenImageEdit2511Params(TypedDict, total=False):
     inputs: dict[str, object]
     positivePrompt: str
     negativePrompt: NotRequired[str]
-    width: NotRequired[int]
-    height: NotRequired[int]
+    width: int
+    height: int
     seed: NotRequired[int]
     steps: NotRequired[int]
     scheduler: NotRequired[Literal['DDIM', 'DDIMScheduler', 'DDPMScheduler', 'DEISMultistepScheduler', 'Default', 'DPM++', 'DPM++ 2M', 'DPM++ 2M Beta', 'DPM++ 2M Exponential', 'DPM++ 2M Karras', 'DPM++ 2M SDE', 'DPM++ 2M SDE Beta', 'DPM++ 2M SDE Exponential', 'DPM++ 2M SDE Karras', 'DPM++ 2M SDE Uniform', 'DPM++ 2M Uniform', 'DPM++ 3M', 'DPM++ 3M Beta', 'DPM++ 3M Exponential', 'DPM++ 3M Karras', 'DPM++ 3M SDE Uniform', 'DPM++ 3M Uniform', 'DPM++ Beta', 'DPM++ Exponential', 'DPM++ Karras', 'DPM++ SDE', 'DPM++ SDE Beta', 'DPM++ SDE Exponential', 'DPM++ SDE Karras', 'DPM++ Uniform', 'DPM++ Uniform Beta', 'DPM++ Uniform Exponential', 'DPM++ Uniform Karras', 'DPMSolverMultistepInverse', 'DPMSolverMultistepScheduler', 'DPMSolverSinglestepScheduler', 'EDMDPMSolverMultistepScheduler', 'EDMEulerScheduler', 'Euler', 'Euler a', 'Euler Beta', 'Euler Exponential', 'Euler Karras', 'EulerAncestralDiscreteScheduler', 'EulerDiscreteScheduler', 'FlowMatchEulerDiscreteScheduler', 'Heun', 'HeunDiscreteScheduler', 'Heun Karras', 'IPNDMScheduler', 'IPNDM Uniform', 'IPNDM Uniform Beta', 'IPNDM Uniform Exponential', 'IPNDM Uniform Karras', 'KDPM2AncestralDiscreteScheduler', 'KDPM2DiscreteScheduler', 'LCM', 'LCMScheduler', 'LMS', 'LMSDiscreteScheduler', 'LMS Karras', 'PNDMScheduler', 'TCDScheduler', 'UniPC', 'UniPC 2M', 'UniPC 2M Karras', 'UniPC 2M Uniform', 'UniPC 3M', 'UniPC 3M Karras', 'UniPC 3M Uniform', 'UniPC Karras', 'UniPC Uniform', 'UniPC Uniform Beta', 'UniPC Uniform Exponential', 'UniPC Uniform Karras']]
@@ -6871,6 +6981,42 @@ class BflFlux11ProUltraResult(TypedDict, total=False):
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
     seed: NotRequired[int]
+    NSFWContent: NotRequired[bool]
+
+class BflFlux31ImageParams(TypedDict, total=False):
+    """Inference params for curated model `bfl:flux@3.1-image` (slug: bfl-flux-3-1-image)."""
+
+    model: Literal['bfl:flux@3.1-image']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    width: NotRequired[int]
+    height: NotRequired[int]
+    resolution: NotRequired[str]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['imageInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+    advancedFeatures: NotRequired[dict[str, object]]
+
+class BflFlux31ImageResult(TypedDict, total=False):
+    """Inference result for curated model `bfl:flux@3.1-image` (slug: bfl-flux-3-1-image)."""
+
+    taskType: Literal['imageInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    imageUUID: str
+    imageURL: NotRequired[str]
+    imageBase64Data: NotRequired[str]
+    imageDataURI: NotRequired[str]
     NSFWContent: NotRequired[bool]
 
 class BflFlux11ProParams(TypedDict, total=False):
@@ -7965,40 +8111,40 @@ class GoogleVeo31LiteResult(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
 
-class GoogleGeminiOmniFlash11Params(TypedDict, total=False):
-    """Inference params for curated model `google:gemini@omni-flash-1.1` (slug: google-gemini-omni-flash-1-1)."""
+class GoogleNanoBananaParams(TypedDict, total=False):
+    """Inference params for curated model `google:4@1` (slug: google-nano-banana)."""
 
-    model: Literal['google:gemini@omni-flash-1.1']
+    model: Literal['google:4@1']
     inputs: NotRequired[dict[str, object]]
     positivePrompt: str
     width: NotRequired[int]
     height: NotRequired[int]
-    resolution: NotRequired[Literal['360p', '720p', '1080p', '4K']]
-    duration: NotRequired[int]
     settings: NotRequired[dict[str, object]]
-    taskType: Literal['videoInference']
+    providerSettings: NotRequired[dict[str, object]]
+    taskType: Literal['imageInference']
     taskUUID: str
     webhookURL: NotRequired[str]
     includeCost: NotRequired[bool]
     numberResults: NotRequired[int]
     uploadEndpoint: NotRequired[str]
     ttl: NotRequired[int]
-    outputType: NotRequired[Literal['URL']]
-    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
     outputQuality: NotRequired[int]
     deliveryMethod: NotRequired[str]
     safety: NotRequired[dict[str, object]]
+    advancedFeatures: NotRequired[dict[str, object]]
 
-class GoogleGeminiOmniFlash11Result(TypedDict, total=False):
-    """Inference result for curated model `google:gemini@omni-flash-1.1` (slug: google-gemini-omni-flash-1-1)."""
+class GoogleNanoBananaResult(TypedDict, total=False):
+    """Inference result for curated model `google:4@1` (slug: google-nano-banana)."""
 
-    taskType: Literal['videoInference']
+    taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
-    videoUUID: str
-    videoURL: NotRequired[str]
-    videoBase64Data: NotRequired[str]
-    videoDataURI: NotRequired[str]
+    imageUUID: str
+    imageURL: NotRequired[str]
+    imageBase64Data: NotRequired[str]
+    imageDataURI: NotRequired[str]
     NSFWContent: NotRequired[bool]
 
 class GoogleGeminiOmniFlash12Params(TypedDict, total=False):
@@ -10892,6 +11038,33 @@ class RecraftV41UtilityProResult(TypedDict, total=False):
     imageDataURI: NotRequired[str]
     NSFWContent: NotRequired[bool]
 
+class RecraftRemoveBackgroundParams(TypedDict, total=False):
+    """Inference params for curated model `recraft:remove-background@0` (slug: recraft-remove-background)."""
+
+    model: Literal['recraft:remove-background@0']
+    taskType: Literal['removeBackground']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputQuality: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
+    deliveryMethod: NotRequired[str]
+    inputs: dict[str, object]
+
+class RecraftRemoveBackgroundResult(TypedDict, total=False):
+    """Inference result for curated model `recraft:remove-background@0` (slug: recraft-remove-background)."""
+
+    taskType: Literal['removeBackground']
+    taskUUID: str
+    cost: NotRequired[float]
+    imageUUID: str
+    imageURL: NotRequired[str]
+    imageBase64Data: NotRequired[str]
+    imageDataURI: NotRequired[str]
+
 class RecraftV4StylesVectorParams(TypedDict, total=False):
     """Inference params for curated model `recraft:v4@styles-vector` (slug: recraft-v4-styles-vector)."""
 
@@ -13163,43 +13336,6 @@ class OpenaiGpt5NanoResult(TypedDict, total=False):
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
 
-class SandaiMagi2Params(TypedDict, total=False):
-    """Inference params for curated model `sandai:magi@2` (slug: sandai-magi-2)."""
-
-    model: Literal['sandai:magi@2']
-    inputs: NotRequired[dict[str, object]]
-    positivePrompt: str
-    width: NotRequired[int]
-    height: NotRequired[int]
-    duration: NotRequired[int]
-    seed: NotRequired[int]
-    settings: NotRequired[dict[str, object]]
-    taskType: Literal['videoInference']
-    taskUUID: str
-    webhookURL: NotRequired[str]
-    includeCost: NotRequired[bool]
-    numberResults: NotRequired[int]
-    uploadEndpoint: NotRequired[str]
-    ttl: NotRequired[int]
-    outputType: NotRequired[Literal['URL']]
-    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
-    outputQuality: NotRequired[int]
-    deliveryMethod: NotRequired[str]
-    safety: NotRequired[dict[str, object]]
-
-class SandaiMagi2Result(TypedDict, total=False):
-    """Inference result for curated model `sandai:magi@2` (slug: sandai-magi-2)."""
-
-    taskType: Literal['videoInference']
-    taskUUID: str
-    cost: NotRequired[float]
-    videoUUID: str
-    videoURL: NotRequired[str]
-    videoBase64Data: NotRequired[str]
-    videoDataURI: NotRequired[str]
-    seed: NotRequired[int]
-    NSFWContent: NotRequired[bool]
-
 class ZImageArchParams(TypedDict, total=False):
     """Inference params for architecture `z-image`."""
 
@@ -14795,6 +14931,7 @@ ImageInferenceModelParams = (
     | BflFlux2Klein4bBaseParams
     | BflFlux2Klein4bParams
     | BflFlux11ProUltraParams
+    | BflFlux31ImageParams
     | BflFlux11ProParams
     | BflFlux1DevParams
     | BflFlux1FillDevParams
@@ -14806,6 +14943,7 @@ ImageInferenceModelParams = (
     | GoogleNanoBanana2Params
     | GoogleNanoBananaProParams
     | GoogleNanoBanana21Params
+    | GoogleNanoBananaParams
     | GoogleNanoBanana2LiteParams
     | MinimaxH3ImageParams
     | MinimaxH3ImageHighspeedParams
@@ -14912,6 +15050,7 @@ RemoveBackgroundModelParams = (
     | BirefnetHrsodDhuParams
     | BirefnetV1BaseParams
     | BirefnetDisParams
+    | RecraftRemoveBackgroundParams
     | IdeogramRemoveBackgroundParams
 )
 
@@ -14998,6 +15137,7 @@ VideoInferenceModelParams = (
     | PixverseV35Params
     | PixverseV56Params
     | PixverseLipsyncParams
+    | PixverseV6MaxParams
     | PixverseV5Params
     | PixverseV6Params
     | PrunaaiPVideo2ProAvatarParams
@@ -15036,10 +15176,12 @@ VideoInferenceModelParams = (
     | HeygenVideoAgentParams
     | HeygenVideo10Params
     | VeedFabric10HostedParams
+    | AlibabaHappywanParams
     | AlibabaWan30Params
     | AlibabaWan27Params
     | AlibabaWan26FlashParams
     | AlibabaHappyhorse10Params
+    | AlibabaHappywanPrimeParams
     | AlibabaWan26Params
     | AlibabaHappyhorse11Params
     | AlibabaWan30PrimeParams
@@ -15054,7 +15196,6 @@ VideoInferenceModelParams = (
     | GoogleVeo31Params
     | GoogleVeo31FastParams
     | GoogleVeo31LiteParams
-    | GoogleGeminiOmniFlash11Params
     | GoogleGeminiOmniFlash12Params
     | Minimax01LiveParams
     | MinimaxHailuo23Params
@@ -15096,7 +15237,6 @@ VideoInferenceModelParams = (
     | ViduQ1ClassicParams
     | ViduQ2ProParams
     | ViduQ1Params
-    | SandaiMagi2Params
 )
 
 
@@ -15105,6 +15245,8 @@ VideoInferenceModelParams = (
 models: dict[str, ModelEntry] = {
     "alibaba:happyhorse@1.0": ModelEntry(task_type="videoInference", id="alibaba-happyhorse-1-0"),
     "alibaba:happyhorse@1.1": ModelEntry(task_type="videoInference", id="alibaba-happyhorse-1-1"),
+    "alibaba:happywan@0": ModelEntry(task_type="videoInference", id="alibaba-happywan"),
+    "alibaba:happywan@prime": ModelEntry(task_type="videoInference", id="alibaba-happywan-prime"),
     "alibaba:qwen-image-edit@2511": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-edit-2511"),
     "alibaba:qwen-image@2.0": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-2-0"),
     "alibaba:qwen-image@2.0-pro": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-2-0-pro"),
@@ -15145,6 +15287,7 @@ models: dict[str, ModelEntry] = {
     "bfl:flux@3-image-klein": ModelEntry(task_type="imageInference", id="bfl-flux-3-image-klein"),
     "bfl:flux@3-image-klein-base": ModelEntry(task_type="imageInference", id="bfl-flux-3-image-klein-base"),
     "bfl:flux@3-video": ModelEntry(task_type="videoInference", id="bfl-flux-3-video"),
+    "bfl:flux@3.1-image": ModelEntry(task_type="imageInference", id="bfl-flux-3-1-image"),
     "bfl:flux@erase": ModelEntry(task_type="imageInference", id="bfl-flux-erase"),
     "bfl:flux@outpainting": ModelEntry(task_type="imageInference", id="bfl-flux-outpainting"),
     "bfl:flux@video-edit-fast": ModelEntry(task_type="videoInference", id="bfl-flux-video-edit-fast"),
@@ -15195,6 +15338,7 @@ models: dict[str, ModelEntry] = {
     "fishaudio:s2.1@pro": ModelEntry(task_type="audioInference", id="fish-audio-s2-1-pro"),
     "google:3@2": ModelEntry(task_type="videoInference", id="google-veo-3-1"),
     "google:3@3": ModelEntry(task_type="videoInference", id="google-veo-3-1-fast"),
+    "google:4@1": ModelEntry(task_type="imageInference", id="google-nano-banana"),
     "google:4@2": ModelEntry(task_type="imageInference", id="google-nano-banana-pro"),
     "google:4@3": ModelEntry(task_type="imageInference", id="google-nano-banana-2"),
     "google:gemini@3-flash": ModelEntry(task_type="textInference", id="google-gemini-3-flash"),
@@ -15203,7 +15347,6 @@ models: dict[str, ModelEntry] = {
     "google:gemini@3.1-pro": ModelEntry(task_type="textInference", id="google-gemini-3-1-pro"),
     "google:gemini@3.5-flash": ModelEntry(task_type="textInference", id="google-gemini-3-5-flash"),
     "google:gemini@3.8-flash-tts": ModelEntry(task_type="audioInference", id="google-gemini-3-8-flash-tts"),
-    "google:gemini@omni-flash-1.1": ModelEntry(task_type="videoInference", id="google-gemini-omni-flash-1-1"),
     "google:gemini@omni-flash-1.2": ModelEntry(task_type="videoInference", id="google-gemini-omni-flash-1-2"),
     "google:lyria@3-clip": ModelEntry(task_type="audioInference", id="google-lyria-3-clip"),
     "google:lyria@3-pro": ModelEntry(task_type="audioInference", id="google-lyria-3-pro"),
@@ -15326,6 +15469,7 @@ models: dict[str, ModelEntry] = {
     "pixverse:1@8": ModelEntry(task_type="videoInference", id="pixverse-v6"),
     "pixverse:lipsync@1": ModelEntry(task_type="videoInference", id="pixverse-lipsync"),
     "pixverse:modify@0": ModelEntry(task_type="videoInference", id="pixverse-modify"),
+    "pixverse:pixverse@6-max": ModelEntry(task_type="videoInference", id="pixverse-v6-max"),
     "prunaai:1@1": ModelEntry(task_type="imageInference", id="prunaai-p-image"),
     "prunaai:2@1": ModelEntry(task_type="imageInference", id="prunaai-p-image-edit"),
     "prunaai:p-image@ideogram": ModelEntry(task_type="imageInference", id="prunaai-p-image-ideogram"),
@@ -15343,6 +15487,7 @@ models: dict[str, ModelEntry] = {
     "prunaai:p-video@replace": ModelEntry(task_type="videoInference", id="prunaai-p-video-replace"),
     "prunaai:p-video@upscale": ModelEntry(task_type="upscale", id="prunaai-p-video-upscale"),
     "recraft:1@1": ModelEntry(task_type="vectorize", id="recraft-vectorize"),
+    "recraft:remove-background@0": ModelEntry(task_type="removeBackground", id="recraft-remove-background"),
     "recraft:v4-pro@0": ModelEntry(task_type="imageInference", id="recraft-v4-pro"),
     "recraft:v4-pro@vector": ModelEntry(task_type="vectorize", id="recraft-v4-pro-vector"),
     "recraft:v4.1-pro@0": ModelEntry(task_type="imageInference", id="recraft-v4-1-pro"),
@@ -15454,7 +15599,6 @@ models: dict[str, ModelEntry] = {
     "runway:4@1": ModelEntry(task_type="imageInference", id="runway-gen-4-image"),
     "runway:4@2": ModelEntry(task_type="imageInference", id="runway-gen-4-image-turbo"),
     "runway:aleph@2.0": ModelEntry(task_type="videoInference", id="runway-aleph-2-0"),
-    "sandai:magi@2": ModelEntry(task_type="videoInference", id="sandai-magi-2"),
     "skywork:skyreels@v4": ModelEntry(task_type="videoInference", id="skywork-skyreels-v4"),
     "sourceful:riverflow-2.0@fast": ModelEntry(task_type="imageInference", id="sourceful-riverflow-2-0-fast"),
     "sourceful:riverflow-2.0@pro": ModelEntry(task_type="imageInference", id="sourceful-riverflow-2-0-pro"),
