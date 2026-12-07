@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3.0
+
+### Added
+
+- `api_code` holds the code the API answered with, such as `invalidValue`, next to the `code` category. Errors the SDK raises on its own leave it unset.
+- `details` holds the fields the API sent next to the code, under the API's names. A model with stable errors sends the rule the request broke, such as `min`, `max` or `allowedValues`. See [Errors](https://runware.ai/docs/models-api/errors#rule-fields).
+
+### Fixed
+
+- `retry_after` was set only on Serverless errors. A Models API error that names a wait, such as `serviceOverloaded`, carries it now, and the SDK's own retry over REST waits that long.
+
 ## 2.2.0
 
 ### Added
