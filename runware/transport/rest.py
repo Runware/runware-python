@@ -20,7 +20,7 @@ from ..errors import RunwareError, create_runware_error, is_runware_error, parse
 from ..types.sdk import LoosePayload, SDKConfig
 from ..types.transport import RequestOptions, WireFrame
 from ..user_agent import user_agent
-from ..utils.retry import with_retry
+from ..utils.retry import parse_retry_after, with_retry
 from .resend import (
     ASYNC_RESEND_MIN_AGE_SECONDS,
     can_resend,
@@ -49,6 +49,12 @@ def _was_refused(error: BaseException) -> bool:
         and error.status_code is not None
         and error.status_code in _REFUSED_STATUS
     )
+
+
+def _named_wait_ms(error: BaseException) -> int | None:
+    if is_runware_error(error) and error.retry_after is not None:
+        return round(error.retry_after * 1000)
+    return None
 
 
 def _was_turned_down(error: BaseException) -> bool:
@@ -198,6 +204,8 @@ class RestTransport:
                 min_delay_ms=(
                     round(ASYNC_RESEND_MIN_AGE_SECONDS * 1000) if has_async_submission else 0
                 ),
+                # A refusal that names a wait gets it, since an earlier attempt is refused again.
+                wait_for=_named_wait_ms,
             )
         except (TimeoutError, aiohttp.ClientError, RunwareError) as exc:
             failure = self._as_runware_error(exc, per_request_timeout, attempts)
@@ -274,6 +282,8 @@ class RestTransport:
                             model=context_model,
                         )
                         err.status_code = response.status
+                        if err.retry_after is None:
+                            err.retry_after = parse_retry_after(response.headers.get("Retry-After"))
                         if err.code == "timeout":
                             _outcome_unknown.add(err)
                         raise err

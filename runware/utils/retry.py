@@ -39,6 +39,7 @@ async def with_retry(
     cancel_event: asyncio.Event | None = None,
     on_retry: Callable[[BaseException, int, int], None] | None = None,
     min_delay_ms: int = 0,
+    wait_for: Callable[[BaseException], int | None] | None = None,
 ) -> T:
     """
     Run `fn` with retry on exceptions matching `should_retry`.
@@ -46,6 +47,8 @@ async def with_retry(
     Delay schedule (ms):
       linear      : retry_delay_ms * attempt
       exponential : retry_delay_ms * 2 ** (attempt - 1), capped at 30_000, + jitter
+
+    `wait_for` returns the wait in ms an error names, which replaces the backoff.
 
     Honors `cancel_event` between attempts and during the backoff sleep.
     """
@@ -64,9 +67,12 @@ async def with_retry(
             if attempt >= max_retries:
                 raise
 
-            delay_ms = max(
-                calculate_retry_delay(attempt, retry_delay_ms, retry_strategy), min_delay_ms,
+            named = wait_for(exc) if wait_for is not None else None
+            backoff = (
+                named if named is not None
+                else calculate_retry_delay(attempt, retry_delay_ms, retry_strategy)
             )
+            delay_ms = max(backoff, min_delay_ms)
             attempt += 1
 
             if on_retry is not None:
@@ -76,6 +82,17 @@ async def with_retry(
                 await interruptible_sleep(delay_ms / 1000.0, cancel_event)
             except asyncio.CancelledError:
                 raise create_runware_error("aborted", "Request aborted") from last_exc
+
+
+def parse_retry_after(value: str | None) -> float | None:
+    """Seconds a `Retry-After` header asks for, or None when it gives no number."""
+    if not value:
+        return None
+    try:
+        seconds = float(value)
+    except ValueError:
+        return None
+    return seconds if seconds >= 0 else None
 
 
 async def interruptible_sleep(seconds: float, cancel_event: asyncio.Event | None) -> None:

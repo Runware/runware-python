@@ -282,6 +282,70 @@ class TestParseApiError:
         assert err.code == "unknown"
         assert err.message == "just a string"
 
+    def test_keeps_the_code_of_the_stable_catalog_and_the_rule_beside_it(self) -> None:
+        err = parse_api_error(
+            {
+                "errors": [
+                    {
+                        "code": "invalidValue",
+                        "message": "Parameter 'duration' must be an integer from 2 to 45, or 'auto'.",
+                        "parameter": "duration",
+                        "expectedType": ["integer"],
+                        "min": 2,
+                        "max": 45,
+                        "allowedValues": ["auto"],
+                        "taskUUID": "aa40d8e8-f38a-4578-aaf2-abf978315fe2",
+                        "taskType": "videoInference",
+                    }
+                ]
+            }
+        )
+        assert err.code == "validation"
+        assert err.api_code == "invalidValue"
+        assert err.parameter == "duration"
+        assert err.details == {"expectedType": ["integer"], "min": 2, "max": 45, "allowedValues": ["auto"]}
+
+    def test_keeps_the_fields_an_earlier_model_sends_without_the_documentation_link(self) -> None:
+        err = parse_api_error(
+            {
+                "errors": [
+                    {
+                        "code": "invalidWidth",
+                        "message": "Invalid value for 'width' parameter.",
+                        "parameter": "width",
+                        "type": "integer",
+                        "min": 128,
+                        "max": 2048,
+                        "multiplier": 64,
+                        "documentation": "https://runware.ai/docs/image-inference/api-reference#request-width",
+                        "taskUUID": "edeab3f7-c803-4904-934f-de76d1558b33",
+                    }
+                ]
+            }
+        )
+        assert err.api_code == "invalidWidth"
+        assert err.details == {"type": "integer", "min": 128, "max": 2048, "multiplier": 64}
+
+    def test_leaves_details_out_when_the_api_sent_nothing_beside_the_code(self) -> None:
+        err = parse_api_error(
+            {"errors": [{"code": "rejectedContent", "message": "Refused.", "retryable": False, "taskUUID": "t1"}]}
+        )
+        assert err.api_code == "rejectedContent"
+        assert err.retryable is False
+        assert err.details is None
+
+    def test_takes_the_wait_from_the_error(self) -> None:
+        err = parse_api_error(
+            {"errors": [{"code": "serviceOverloaded", "message": "Busy.", "retryAfter": 5, "taskUUID": "t1"}]}
+        )
+        assert err.retry_after == 5
+        assert err.details is None
+
+    @pytest.mark.parametrize("code", ["connectionLost", "authFailed", "disconnected", "reconnectionFailed"])
+    def test_gives_no_api_code_to_a_frame_the_sdk_writes_itself(self, code: str) -> None:
+        err = parse_api_error({"errors": [{"code": code, "message": "Lost.", "taskUUID": "t1", "retryable": False}]})
+        assert err.api_code is None
+
 
 class TestBuildDocumentationUrl:
     def test_returns_none_when_no_signals(self) -> None:

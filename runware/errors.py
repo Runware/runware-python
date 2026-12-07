@@ -2,13 +2,13 @@
 Runware error model.
 
 All errors raised by the SDK are instances of `RunwareError`, with a stable
-`code` attribute users can switch on. The raw server-side identifier is
-intentionally not exposed — the backend error catalog is large and unstable;
-users get `code` (a small enum), `parameter`, and `message`.
+`code` attribute users can switch on. The API's own code stays in `api_code`,
+since most models answer with codes of their own.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Literal, TypeGuard, cast
 
 from typing_extensions import override
@@ -302,22 +302,30 @@ class RunwareError(Exception):
     Attributes:
         code: Stable category for this error. Use this for switch/if statements.
         retryable: True if retrying the same request might succeed.
+        api_code: The code the API answered with, such as `invalidValue`. None on the
+            SDK's own errors.
+        details: Fields the API sent beside the code, under the API's names, such as
+            the `min` and `max` of the limit the request broke.
         parameter: The request parameter related to the error, if applicable.
         task_type: The task type of the request that failed.
         task_uuid: The unique identifier of the failed request.
         documentation: Link to relevant documentation.
         status_code: HTTP status code, when the error originated from an HTTP response.
         validation_errors: Structured per-field errors (only when code == "validation"
-            and the failure was raised by the opt-in client-side validator).
+            and the failure was raised by the opt-in client-side validator). Errors
+            from the API carry `api_code` and `details` instead.
         problem_type: RFC 9457 problem type URI, when the error came from an API that
             returns `application/problem+json`. This is the stable identifier for the
             problem class: switch on it rather than on `status_code` or the message.
         request_id: Correlation id for the failed request, echoed in `X-Request-Id`.
-        retry_after: Seconds to wait before retrying, from a `Retry-After` header.
+        retry_after: Seconds to wait before retrying, from the error or a `Retry-After`
+            header.
     """
 
     code: ErrorCode
     retryable: bool
+    api_code: str | None
+    details: dict[str, object] | None
     parameter: str | None
     task_type: str | None
     task_uuid: str | None
@@ -332,6 +340,8 @@ class RunwareError(Exception):
         super().__init__(message)
         self.code = derive_code(raw_code)
         self.retryable = is_retryable(self.code)
+        self.api_code = None
+        self.details = None
         self.parameter = None
         self.task_type = None
         self.task_uuid = None
@@ -357,6 +367,8 @@ class RunwareError(Exception):
     @override
     def __repr__(self) -> str:
         bits = [f"code={self.code!r}"]
+        if self.api_code:
+            bits.append(f"api_code={self.api_code!r}")
         if self.parameter:
             bits.append(f"parameter={self.parameter!r}")
         if self.task_type:
@@ -457,6 +469,24 @@ def create_runware_error(
     return error
 
 
+# The codes of the error frames the WebSocket transport writes for a task it
+# had to fail, which never came from the API.
+_SDK_FRAME_CODES: set[str] = _SDK_ONLY_RAW_CODES | {"authFailed", "disconnected"}
+
+# The fields of an API error that `RunwareError` carries under its own names.
+_ITEM_FIELDS: set[str] = {
+    "code",
+    "message",
+    "parameter",
+    "taskType",
+    "taskUUID",
+    "model",
+    "documentation",
+    "retryable",
+    "retryAfter",
+}
+
+
 def parse_api_error(
     raw: object,
     *,
@@ -506,6 +536,20 @@ def parse_api_error(
     # Set by the SDK's own frames for a task that may have run, and by the API beside a stable code that cannot be retried.
     if first.get("retryable") is False:
         error.retryable = False
+    code = first.get("code")
+    if isinstance(code, str) and code not in _SDK_FRAME_CODES:
+        error.api_code = code
+    details = {field: value for field, value in first.items() if field not in _ITEM_FIELDS}
+    if details:
+        error.details = details
+    retry_after = first.get("retryAfter")
+    if (
+        isinstance(retry_after, (int, float))
+        and not isinstance(retry_after, bool)
+        and math.isfinite(retry_after)
+        and retry_after >= 0
+    ):
+        error.retry_after = float(retry_after)
     return error
 
 

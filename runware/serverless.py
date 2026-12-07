@@ -31,7 +31,7 @@ from .types.serverless import (
     ServerlessTask,
 )
 from .user_agent import user_agent
-from .utils.retry import calculate_retry_delay, interruptible_sleep
+from .utils.retry import calculate_retry_delay, interruptible_sleep, parse_retry_after
 
 SessionProvider = Callable[[], Awaitable[aiohttp.ClientSession]]
 
@@ -168,16 +168,6 @@ def _resolve_task_id(task_id: object) -> str:
     if task_id is None:
         return str(uuid.uuid4())
     return validate_task_id(task_id)
-
-
-def _parse_retry_after(value: str | None) -> float | None:
-    if not value:
-        return None
-    try:
-        seconds = float(value)
-    except ValueError:
-        return None
-    return seconds if seconds >= 0 else None
 
 
 def _problem_to_error(
@@ -547,7 +537,7 @@ class ServerlessApi:
                         raise _problem_to_error(
                             parsed,
                             response.status,
-                            _parse_retry_after(response.headers.get("Retry-After")),
+                            parse_retry_after(response.headers.get("Retry-After")),
                         )
 
                     self._config.log.receive(text)

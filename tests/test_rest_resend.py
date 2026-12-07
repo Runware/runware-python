@@ -200,6 +200,33 @@ class TestATaskThatMayRunTwice:
         assert result.get("data") == [{"taskUUID": "s1", "imageURL": "x.jpg"}]
 
     @pytest.mark.asyncio
+    async def test_waits_the_retry_after_a_refusal_names_before_sending_again(self) -> None:
+        session = _session(
+            _reply(429, {"errors": [{"code": "serviceOverloaded", "message": "busy", "retryAfter": 0.05}]}),
+            _reply(200, {"data": [{"taskUUID": "s1", "imageURL": "x.jpg"}]}),
+        )
+        retries: list[str] = []
+
+        _ = await _transport(session, retries).send_request([SYNC_TASK])
+
+        assert retries == ["Retrying after HTTP 429, attempt 1/3 in 50ms"]
+
+    @pytest.mark.asyncio
+    async def test_takes_the_wait_from_the_retry_after_header_when_the_error_has_none(self) -> None:
+        refused = MockResponse(
+            status=429,
+            payload={"errors": [{"code": "serviceOverloaded", "message": "busy"}]},
+            headers={"Retry-After": "0"},
+        )
+        session = _session(refused, refused, refused, refused)
+
+        error = await _failure(_transport(session).send_request([SYNC_TASK]))
+
+        assert session.count("POST", URL) == 4
+        assert error.api_code == "serviceOverloaded"
+        assert error.retry_after == 0
+
+    @pytest.mark.asyncio
     @pytest.mark.parametrize("dns", [False, True])
     async def test_is_sent_again_when_the_connection_never_opened(self, dns: bool) -> None:
         session = _session(
