@@ -1,5 +1,5 @@
 """
-AUTO-GENERATED from runware schemas v20261207164538 — do not edit manually.
+AUTO-GENERATED from runware schemas v20261208221546 — do not edit manually.
 
 Re-run `uv run python scripts/generate_types.py` after bumping
 `runware/_schemas_version.py` to refresh.
@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, NotRequired, TypedDict
 
-SCHEMAS_VERSION = "20261207164538"
+SCHEMAS_VERSION = "20261208221546"
 
 TaskType = Literal["3dInference", "audioInference", "caption", "controlNetPreprocess", "imageInference", "imageMasking", "promptEnhance", "removeBackground", "textInference", "tools", "training", "upscale", "vectorize", "videoInference"]
 
@@ -317,6 +317,7 @@ class BriaRmbgV20Result(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class BriaImageIncreaseResolutionParams(TypedDict, total=False):
     """Inference params for curated model `bria:52@1` (slug: bria-image-increase-resolution)."""
@@ -346,6 +347,7 @@ class BriaImageIncreaseResolutionResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class BriaFiboLiteParams(TypedDict, total=False):
     """Inference params for curated model `bria:20@3` (slug: bria-fibo-lite)."""
@@ -749,6 +751,7 @@ class BirefnetGeneralResolution512x512Fp16Result(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class AceStepV15XlBaseParams(TypedDict, total=False):
     """Inference params for curated model `runware:ace-step@v1.5-xl-base` (slug: ace-step-v1-5-xl-base)."""
@@ -856,6 +859,7 @@ class BirefnetMassiveTrDis5kTrTesResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class BirefnetGeneralParams(TypedDict, total=False):
     """Inference params for curated model `runware:112@5` (slug: birefnet-general)."""
@@ -883,6 +887,7 @@ class BirefnetGeneralResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class AceStepV15XlTurboParams(TypedDict, total=False):
     """Inference params for curated model `runware:ace-step@v1.5-xl-turbo` (slug: ace-step-v1-5-xl-turbo)."""
@@ -1006,6 +1011,7 @@ class ClarityResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class ControlnetPreprocessTileParams(TypedDict, total=False):
     """Inference params for curated model `runware:controlnet-preprocess@tile` (slug: controlnet-preprocess-tile)."""
@@ -1119,6 +1125,7 @@ class CcsrResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class HidreamI1FastParams(TypedDict, total=False):
     """Inference params for curated model `runware:97@3` (slug: hidream-i1-fast)."""
@@ -1216,6 +1223,7 @@ class BirefnetV1BaseCodResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class MediapipeEyesLipsMeshParams(TypedDict, total=False):
     """Inference params for curated model `runware:35@10` (slug: mediapipe-eyes-lips-mesh)."""
@@ -1514,6 +1522,7 @@ class BirefnetMattingResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class Qwen25Vl7bAgeDetectorParams(TypedDict, total=False):
     """Inference params for curated model `runware:152@50` (slug: qwen2-5-vl-7b-age-detector)."""
@@ -1588,6 +1597,7 @@ class RembgV14Result(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class MediapipeNoseLipsMeshParams(TypedDict, total=False):
     """Inference params for curated model `runware:35@12` (slug: mediapipe-nose-lips-mesh)."""
@@ -1644,6 +1654,7 @@ class BirefnetPortraitResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class MediapipeLipsMeshParams(TypedDict, total=False):
     """Inference params for curated model `runware:35@14` (slug: mediapipe-lips-mesh)."""
@@ -1859,6 +1870,7 @@ class RealEsrganResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class ControlnetPreprocessOpenposeParams(TypedDict, total=False):
     """Inference params for curated model `runware:controlnet-preprocess@openpose` (slug: controlnet-preprocess-openpose)."""
@@ -1914,6 +1926,7 @@ class BirefnetHrsodDhuResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class RunwareZImageStyleLoraTrainingParams(TypedDict, total=False):
     """Inference params for curated model `runware:z-image@style-lora-training` (slug: runware-z-image-style-lora-training)."""
@@ -2089,6 +2102,7 @@ class SwinirResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class MediapipeFaceMeshEyesOnlyParams(TypedDict, total=False):
     """Inference params for curated model `runware:35@9` (slug: mediapipe-face-mesh-eyes-only)."""
@@ -2145,6 +2159,7 @@ class BirefnetV1BaseResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class BirefnetDisParams(TypedDict, total=False):
     """Inference params for curated model `runware:112@3` (slug: birefnet-dis)."""
@@ -2172,6 +2187,7 @@ class BirefnetDisResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class TwinflowZImageTurboParams(TypedDict, total=False):
     """Inference params for curated model `runware:twinflow-z-image-turbo@0` (slug: twinflow-z-image-turbo)."""
@@ -2435,6 +2451,7 @@ class StableDiffusionLatentUpscalerResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class Yolov8nPersonSegParams(TypedDict, total=False):
     """Inference params for curated model `runware:35@4` (slug: yolov8n-person-seg)."""
@@ -3326,6 +3343,7 @@ class PrunaaiPImageUpscaleResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class PrunaaiPVideoEditParams(TypedDict, total=False):
     """Inference params for curated model `prunaai:p-video@edit` (slug: prunaai-p-video-edit)."""
@@ -7445,6 +7463,37 @@ class MetaSam3dObjectsResult(TypedDict, total=False):
     outputs: dict[str, object]
     seed: NotRequired[int]
 
+class LightricksLtxCompositingParams(TypedDict, total=False):
+    """Inference params for curated model `lightricks:ltx@compositing` (slug: lightricks-ltx-compositing)."""
+
+    model: Literal['lightricks:ltx@compositing']
+    inputs: dict[str, object]
+    positivePrompt: NotRequired[str]
+    taskType: Literal['videoInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class LightricksLtxCompositingResult(TypedDict, total=False):
+    """Inference result for curated model `lightricks:ltx@compositing` (slug: lightricks-ltx-compositing)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+
 class LightricksLtx2Params(TypedDict, total=False):
     """Inference params for curated model `lightricks:ltx@2` (slug: lightricks-ltx-2)."""
 
@@ -7627,6 +7676,38 @@ class LightricksLtx25ProParams(TypedDict, total=False):
 
 class LightricksLtx25ProResult(TypedDict, total=False):
     """Inference result for curated model `lightricks:ltx@2.5-pro` (slug: lightricks-ltx-2-5-pro)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+
+class LightricksLtxShotEditParams(TypedDict, total=False):
+    """Inference params for curated model `lightricks:ltx@shot-edit` (slug: lightricks-ltx-shot-edit)."""
+
+    model: Literal['lightricks:ltx@shot-edit']
+    inputs: dict[str, object]
+    positivePrompt: str
+    strength: NotRequired[float]
+    taskType: Literal['videoInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class LightricksLtxShotEditResult(TypedDict, total=False):
+    """Inference result for curated model `lightricks:ltx@shot-edit` (slug: lightricks-ltx-shot-edit)."""
 
     taskType: Literal['videoInference']
     taskUUID: str
@@ -8183,6 +8264,44 @@ class GoogleGeminiOmniFlash12Result(TypedDict, total=False):
     videoDataURI: NotRequired[str]
     NSFWContent: NotRequired[bool]
     outputs: NotRequired[dict[str, object]]
+
+class GoogleGeminiNanoBanana3Params(TypedDict, total=False):
+    """Inference params for curated model `google:gemini-nano-banana@3` (slug: google-gemini-nano-banana-3)."""
+
+    model: Literal['google:gemini-nano-banana@3']
+    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP', 'SVG']]
+    includeUsage: NotRequired[bool]
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    width: NotRequired[int]
+    height: NotRequired[int]
+    resolution: NotRequired[Literal['1K', '2K', '4K', '8K']]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['imageInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+    advancedFeatures: NotRequired[dict[str, object]]
+
+class GoogleGeminiNanoBanana3Result(TypedDict, total=False):
+    """Inference result for curated model `google:gemini-nano-banana@3` (slug: google-gemini-nano-banana-3)."""
+
+    taskType: Literal['imageInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    imageUUID: str
+    imageURL: NotRequired[str]
+    imageBase64Data: NotRequired[str]
+    imageDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+    usage: NotRequired[dict[str, object]]
 
 class GoogleNanoBanana2LiteParams(TypedDict, total=False):
     """Inference params for curated model `google:nano-banana@2-lite` (slug: google-nano-banana-2-lite)."""
@@ -9435,14 +9554,14 @@ class Krea2RawParams(TypedDict, total=False):
     """Inference params for curated model `krea:krea@2-raw` (slug: krea-2-raw)."""
 
     model: Literal['krea:krea@2-raw']
-    steps: NotRequired[int]
-    CFGScale: NotRequired[float]
     inputs: NotRequired[dict[str, object]]
     positivePrompt: str
     negativePrompt: NotRequired[str]
     width: NotRequired[int]
     height: NotRequired[int]
     seed: NotRequired[int]
+    steps: NotRequired[int]
+    CFGScale: NotRequired[float]
     acceleration: NotRequired[Literal['none', 'low', 'medium', 'high']]
     lora: NotRequired[list[dict[str, object]]]
     taskType: Literal['imageInference']
@@ -10782,6 +10901,35 @@ class TripoV31Result(TypedDict, total=False):
     outputs: dict[str, object]
     seed: NotRequired[int]
 
+class TripoV35Params(TypedDict, total=False):
+    """Inference params for curated model `tripo:v3.5@0` (slug: tripo-v3-5)."""
+
+    model: Literal['tripo:v3.5@0']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    negativePrompt: NotRequired[str]
+    seed: NotRequired[int]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['3dInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['GLB']]
+    deliveryMethod: NotRequired[str]
+
+class TripoV35Result(TypedDict, total=False):
+    """Inference result for curated model `tripo:v3.5@0` (slug: tripo-v3-5)."""
+
+    taskType: Literal['3dInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    outputs: dict[str, object]
+    seed: NotRequired[int]
+
 class TopazlabsWonder4Params(TypedDict, total=False):
     """Inference params for curated model `topazlabs:wonder@4` (slug: topazlabs-wonder-4)."""
 
@@ -10811,6 +10959,7 @@ class TopazlabsWonder4Result(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class TopazlabsProteus4Params(TypedDict, total=False):
     """Inference params for curated model `topazlabs:proteus@4` (slug: topazlabs-proteus-4)."""
@@ -10871,6 +11020,7 @@ class TopazlabsWonder35Result(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class TopazlabsStarlightPrecise25Params(TypedDict, total=False):
     """Inference params for curated model `topazlabs:starlight-precise@2.5` (slug: topazlabs-starlight-precise-2-5)."""
@@ -11064,6 +11214,7 @@ class RecraftRemoveBackgroundResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class RecraftV4StylesVectorParams(TypedDict, total=False):
     """Inference params for curated model `recraft:v4@styles-vector` (slug: recraft-v4-styles-vector)."""
@@ -11384,6 +11535,32 @@ class RecraftV4StylesProVectorResult(TypedDict, total=False):
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
     outputs: NotRequired[dict[str, object]]
+
+class Meshy75Params(TypedDict, total=False):
+    """Inference params for curated model `meshy:meshy@7.5` (slug: meshy-7-5)."""
+
+    model: Literal['meshy:meshy@7.5']
+    outputFormat: NotRequired[Literal['GLB', 'FBX']]
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['3dInference']
+    taskUUID: str
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    deliveryMethod: NotRequired[str]
+
+class Meshy75Result(TypedDict, total=False):
+    """Inference result for curated model `meshy:meshy@7.5` (slug: meshy-7-5)."""
+
+    taskType: Literal['3dInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    outputs: dict[str, object]
 
 class Meshy6Params(TypedDict, total=False):
     """Inference params for curated model `meshy:meshy@6` (slug: meshy-6)."""
@@ -12508,6 +12685,7 @@ class IdeogramRemoveBackgroundResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class Ideogram2aParams(TypedDict, total=False):
     """Inference params for curated model `ideogram:2@1` (slug: ideogram-2a)."""
@@ -13819,60 +13997,6 @@ class NoobaiArchParams(TypedDict, total=False):
     safety: NotRequired[dict[str, object]]
     advancedFeatures: NotRequired[dict[str, object]]
 
-class Krea2RawOssArchParams(TypedDict, total=False):
-    """Inference params for architecture `krea-2-raw-oss`."""
-
-    inputs: NotRequired[dict[str, object]]
-    positivePrompt: str
-    negativePrompt: NotRequired[str]
-    width: NotRequired[int]
-    height: NotRequired[int]
-    seed: NotRequired[int]
-    steps: NotRequired[int]
-    CFGScale: NotRequired[float]
-    acceleration: NotRequired[Literal['none', 'low', 'medium', 'high']]
-    lora: NotRequired[list[dict[str, object]]]
-    taskType: Literal['imageInference']
-    taskUUID: str
-    webhookURL: NotRequired[str]
-    includeCost: NotRequired[bool]
-    model: str
-    numberResults: NotRequired[int]
-    uploadEndpoint: NotRequired[str]
-    ttl: NotRequired[int]
-    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
-    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
-    outputQuality: NotRequired[int]
-    deliveryMethod: NotRequired[str]
-    safety: NotRequired[dict[str, object]]
-    advancedFeatures: NotRequired[dict[str, object]]
-
-class Krea2TurboOssArchParams(TypedDict, total=False):
-    """Inference params for architecture `krea-2-turbo-oss`."""
-
-    inputs: NotRequired[dict[str, object]]
-    positivePrompt: str
-    width: NotRequired[int]
-    height: NotRequired[int]
-    seed: NotRequired[int]
-    steps: NotRequired[int]
-    acceleration: NotRequired[Literal['none', 'low', 'medium', 'high']]
-    lora: NotRequired[list[dict[str, object]]]
-    taskType: Literal['imageInference']
-    taskUUID: str
-    webhookURL: NotRequired[str]
-    includeCost: NotRequired[bool]
-    model: str
-    numberResults: NotRequired[int]
-    uploadEndpoint: NotRequired[str]
-    ttl: NotRequired[int]
-    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
-    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
-    outputQuality: NotRequired[int]
-    deliveryMethod: NotRequired[str]
-    safety: NotRequired[dict[str, object]]
-    advancedFeatures: NotRequired[dict[str, object]]
-
 class ThreeDInferenceParams(TypedDict, total=False):
     """Loose params for the `3dInference` modality (slug: 3d)."""
 
@@ -14626,6 +14750,7 @@ class RemoveBackgroundResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
     videoUUID: NotRequired[str]
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -14668,6 +14793,7 @@ class UpscaleResult(TypedDict, total=False):
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
     videoUUID: NotRequired[str]
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -14801,6 +14927,8 @@ ThreeDInferenceModelParams = (
     | TencentHunyuan3d31RapidParams
     | TencentHunyuan3d31ProParams
     | TripoV31Params
+    | TripoV35Params
+    | Meshy75Params
     | Meshy6Params
     | MicrosoftTrellis2Params
 )
@@ -14944,6 +15072,7 @@ ImageInferenceModelParams = (
     | GoogleNanoBananaProParams
     | GoogleNanoBanana21Params
     | GoogleNanoBananaParams
+    | GoogleGeminiNanoBanana3Params
     | GoogleNanoBanana2LiteParams
     | MinimaxH3ImageParams
     | MinimaxH3ImageHighspeedParams
@@ -15188,11 +15317,13 @@ VideoInferenceModelParams = (
     | AlibabaWan25PreviewParams
     | BflFlux3VideoParams
     | BflFluxVideoEditFastParams
+    | LightricksLtxCompositingParams
     | LightricksLtx2Params
     | LightricksLtx23Params
     | LightricksLtx23FastParams
     | LightricksLtx25FastParams
     | LightricksLtx25ProParams
+    | LightricksLtxShotEditParams
     | GoogleVeo31Params
     | GoogleVeo31FastParams
     | GoogleVeo31LiteParams
@@ -15341,6 +15472,7 @@ models: dict[str, ModelEntry] = {
     "google:4@1": ModelEntry(task_type="imageInference", id="google-nano-banana"),
     "google:4@2": ModelEntry(task_type="imageInference", id="google-nano-banana-pro"),
     "google:4@3": ModelEntry(task_type="imageInference", id="google-nano-banana-2"),
+    "google:gemini-nano-banana@3": ModelEntry(task_type="imageInference", id="google-gemini-nano-banana-3"),
     "google:gemini@3-flash": ModelEntry(task_type="textInference", id="google-gemini-3-flash"),
     "google:gemini@3.1-flash-lite": ModelEntry(task_type="textInference", id="google-gemini-3-1-flash-lite"),
     "google:gemini@3.1-flash-tts": ModelEntry(task_type="audioInference", id="google-gemini-3-1-flash-tts"),
@@ -15420,10 +15552,13 @@ models: dict[str, ModelEntry] = {
     "lightricks:ltx@2.3-fast": ModelEntry(task_type="videoInference", id="lightricks-ltx-2-3-fast"),
     "lightricks:ltx@2.5-fast": ModelEntry(task_type="videoInference", id="lightricks-ltx-2-5-fast"),
     "lightricks:ltx@2.5-pro": ModelEntry(task_type="videoInference", id="lightricks-ltx-2-5-pro"),
+    "lightricks:ltx@compositing": ModelEntry(task_type="videoInference", id="lightricks-ltx-compositing"),
+    "lightricks:ltx@shot-edit": ModelEntry(task_type="videoInference", id="lightricks-ltx-shot-edit"),
     "luma:ray@3.2": ModelEntry(task_type="videoInference", id="luma-ray3-2"),
     "luma:uni@1": ModelEntry(task_type="imageInference", id="luma-uni-1"),
     "luma:uni@1-max": ModelEntry(task_type="imageInference", id="luma-uni-1-max"),
     "meshy:meshy@6": ModelEntry(task_type="3dInference", id="meshy-6"),
+    "meshy:meshy@7.5": ModelEntry(task_type="3dInference", id="meshy-7-5"),
     "meta:muse@image": ModelEntry(task_type="imageInference", id="meta-muse-image"),
     "meta:sam@3d": ModelEntry(task_type="3dInference", id="meta-sam-3d-objects"),
     "microsoft:trellis-2@4b": ModelEntry(task_type="3dInference", id="microsoft-trellis-2"),
@@ -15615,6 +15750,7 @@ models: dict[str, ModelEntry] = {
     "topazlabs:wonder@3.5": ModelEntry(task_type="upscale", id="topazlabs-wonder-3-5"),
     "topazlabs:wonder@4": ModelEntry(task_type="upscale", id="topazlabs-wonder-4"),
     "tripo:v3.1@0": ModelEntry(task_type="3dInference", id="tripo-v3-1"),
+    "tripo:v3.5@0": ModelEntry(task_type="3dInference", id="tripo-v3-5"),
     "veed:fabric@1.0-hosted": ModelEntry(task_type="videoInference", id="veed-fabric-1-0-hosted"),
     "vidu:1@0": ModelEntry(task_type="videoInference", id="vidu-q1-classic"),
     "vidu:1@1": ModelEntry(task_type="videoInference", id="vidu-q1"),
@@ -15640,8 +15776,6 @@ architecture_task_types: dict[str, str] = {
     "flux-1-kontext-dev": "imageInference",
     "flux-1-schnell": "imageInference",
     "illustrious": "imageInference",
-    "krea-2-raw-oss": "imageInference",
-    "krea-2-turbo-oss": "imageInference",
     "noobai": "imageInference",
     "pony": "imageInference",
     "sd-1-5": "imageInference",
