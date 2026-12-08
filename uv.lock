@@ -749,7 +749,7 @@ wheels = [
 
 [[package]]
 name = "runware-sdk"
-version = "2.3.1"
+version = "2.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },

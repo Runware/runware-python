@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.4.0
+
+### Added
+
+- Parameter and result types for these models. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+  - Gemini Nano Banana 3 (`google:gemini-nano-banana@3`)
+  - LTX Compositing (`lightricks:ltx@compositing`)
+  - LTX Shot Edit (`lightricks:ltx@shot-edit`)
+  - Meshy-7.5 (`meshy:meshy@7.5`)
+  - Tripo H3.5 (`tripo:v3.5@0`)
+- `inputImageUUID` on background removal and upscale results, the UUID of the image the task took as input.
+
+### Removed
+
+- Types for the `krea-2-raw-oss` and `krea-2-turbo-oss` architectures: `Krea2RawOssArchParams` and `Krea2TurboOssArchParams`.
+
 ## 2.3.1
 
 ### Fixed
