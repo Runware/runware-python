@@ -378,8 +378,8 @@ async with Runware() as client:
         print(exc.retryable)         # True for provider/timeout/connection/rateLimit/serverError, unless the task may already have run
         print(exc.message)           # Human-readable description
         print(exc.parameter)         # Which param caused the error, if any
-        print(exc.api_code)          # The API's own code, such as 'invalidValue'
-        print(exc.details)           # Fields the API sent next to the code, such as {'min': 2, 'max': 45}
+        print(exc.api_code)          # The catalog code, such as 'invalidValue', on models that use it
+        print(exc.details)           # The rule fields of that code, such as {'min': 2, 'max': 45}
         print(exc.documentation)     # Link to model / utility / errors docs
         print(exc.task_uuid)         # Request UUID
         print(exc.status_code)       # HTTP status, when applicable
@@ -395,7 +395,7 @@ if is_runware_error(exc):
     ...
 ```
 
-`code` is a small, stable enum: `validation`, `auth`, `quota`, `rateLimit`, `safety`, `provider`, `timeout`, `notFound`, `serverError`, `connection`, `aborted`, `unknown`. Switch on it for high-level handling. `api_code` keeps the code the API answered with, and `details` the fields it sent next to it, under the API's names. A model with [stable errors](https://runware.ai/docs/models-api/errors#error-codes) answers with a fixed set of codes and sends the rule the request broke, such as `min` and `max`, so you can read the limit instead of parsing the message.
+`code` is a small, stable enum: `validation`, `auth`, `quota`, `rateLimit`, `safety`, `provider`, `timeout`, `notFound`, `serverError`, `connection`, `aborted`, `unknown`. Switch on it for high-level handling. A model with [stable errors](https://runware.ai/docs/models-api/errors#error-codes) answers with a fixed set of codes and sends the rule the request broke. `api_code` holds that code and `details` the rule, such as `min` and `max`, so you can read the limit instead of parsing the message. Other models leave both unset, and their `message` says what went wrong.
 
 ```python
 if exc.code == "validation":

@@ -2,8 +2,8 @@
 Runware error model.
 
 All errors raised by the SDK are instances of `RunwareError`, with a stable
-`code` attribute users can switch on. The API's own code stays in `api_code`,
-since most models answer with codes of their own.
+`code` attribute users can switch on. A code from the API's error catalog also
+stays in `api_code`.
 """
 
 from __future__ import annotations
@@ -302,10 +302,10 @@ class RunwareError(Exception):
     Attributes:
         code: Stable category for this error. Use this for switch/if statements.
         retryable: True if retrying the same request might succeed.
-        api_code: The code the API answered with, such as `invalidValue`. None on the
-            SDK's own errors.
-        details: Fields the API sent beside the code, under the API's names, such as
-            the `min` and `max` of the limit the request broke.
+        api_code: The code from the API's error catalog, such as `invalidValue`. None for
+            any other code.
+        details: The rule fields sent beside a catalog code, under the API's names, such
+            as the `min` and `max` of the limit the request broke.
         parameter: The request parameter related to the error, if applicable.
         task_type: The task type of the request that failed.
         task_uuid: The unique identifier of the failed request.
@@ -469,9 +469,22 @@ def create_runware_error(
     return error
 
 
-# The codes of the error frames the WebSocket transport writes for a task it
-# had to fail, which never came from the API.
-_SDK_FRAME_CODES: set[str] = _SDK_ONLY_RAW_CODES | {"authFailed", "disconnected"}
+# The API's error catalog. Models outside it answer with codes of their own,
+# which are being retired, so `api_code` and `details` never carry them.
+_CATALOG_CODES: set[str] = {
+    "missingParameter",
+    "unsupportedParameter",
+    "invalidType",
+    "invalidValue",
+    "conflictParameters",
+    "unreachableMedia",
+    "invalidMedia",
+    "rejectedContent",
+    "rejectedRequest",
+    "unavailableProvider",
+    "failedGeneration",
+    "timedOutTask",
+}
 
 # The fields of an API error that `RunwareError` carries under its own names.
 _ITEM_FIELDS: set[str] = {
@@ -537,11 +550,11 @@ def parse_api_error(
     if first.get("retryable") is False:
         error.retryable = False
     code = first.get("code")
-    if isinstance(code, str) and code not in _SDK_FRAME_CODES:
+    if isinstance(code, str) and code in _CATALOG_CODES:
         error.api_code = code
-    details = {field: value for field, value in first.items() if field not in _ITEM_FIELDS}
-    if details:
-        error.details = details
+        details = {field: value for field, value in first.items() if field not in _ITEM_FIELDS}
+        if details:
+            error.details = details
     retry_after = first.get("retryAfter")
     if (
         isinstance(retry_after, (int, float))

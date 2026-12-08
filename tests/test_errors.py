@@ -305,7 +305,7 @@ class TestParseApiError:
         assert err.parameter == "duration"
         assert err.details == {"expectedType": ["integer"], "min": 2, "max": 45, "allowedValues": ["auto"]}
 
-    def test_keeps_the_fields_an_earlier_model_sends_without_the_documentation_link(self) -> None:
+    def test_leaves_api_code_and_details_out_for_a_code_outside_the_catalog(self) -> None:
         err = parse_api_error(
             {
                 "errors": [
@@ -323,8 +323,30 @@ class TestParseApiError:
                 ]
             }
         )
-        assert err.api_code == "invalidWidth"
-        assert err.details == {"type": "integer", "min": 128, "max": 2048, "multiplier": 64}
+        assert err.code == "validation"
+        assert err.api_code is None
+        assert err.details is None
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "missingParameter",
+            "unsupportedParameter",
+            "invalidType",
+            "invalidValue",
+            "conflictParameters",
+            "unreachableMedia",
+            "invalidMedia",
+            "rejectedContent",
+            "rejectedRequest",
+            "unavailableProvider",
+            "failedGeneration",
+            "timedOutTask",
+        ],
+    )
+    def test_keeps_a_catalog_code_in_api_code(self, code: str) -> None:
+        err = parse_api_error({"errors": [{"code": code, "message": "Failed.", "taskUUID": "t1"}]})
+        assert err.api_code == code
 
     def test_leaves_details_out_when_the_api_sent_nothing_beside_the_code(self) -> None:
         err = parse_api_error(
@@ -339,6 +361,7 @@ class TestParseApiError:
             {"errors": [{"code": "serviceOverloaded", "message": "Busy.", "retryAfter": 5, "taskUUID": "t1"}]}
         )
         assert err.retry_after == 5
+        assert err.api_code is None
         assert err.details is None
 
     @pytest.mark.parametrize("code", ["connectionLost", "authFailed", "disconnected", "reconnectionFailed"])

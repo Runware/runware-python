@@ -223,7 +223,7 @@ class TestATaskThatMayRunTwice:
         error = await _failure(_transport(session).send_request([SYNC_TASK]))
 
         assert session.count("POST", URL) == 4
-        assert error.api_code == "serviceOverloaded"
+        assert error.api_code is None
         assert error.retry_after == 0
 
     @pytest.mark.asyncio
