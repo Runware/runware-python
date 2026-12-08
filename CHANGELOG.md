@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1
+
+### Fixed
+
+- `api_code` and `details` are set only for the codes of the API's error catalog. A model outside the catalog leaves both unset, so read its `message` instead.
+
 ## 2.3.0
 
 ### Added
