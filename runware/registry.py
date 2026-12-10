@@ -83,7 +83,7 @@ class Registry:
         self._session: aiohttp.ClientSession | None = session
         self._owned_session: bool = session is None
         self._cache: _CacheEntry | None = None
-        self._initial_fetch_attempted: bool = False
+        self._initial_fetch: asyncio.Future[None] | None = None
         self._in_flight_fetch: asyncio.Task[tuple[RegistryData, str | None] | None] | None = None
         self._background_tasks: set[asyncio.Task[object]] = set()
         # Slug → AIR index, lazily built from fallback + current cache.
@@ -114,7 +114,9 @@ class Registry:
         the last known data. Re-raises only if no cache exists and the fallback
         couldn't be parsed.
         """
-        self._initial_fetch_attempted = True
+        if self._initial_fetch is None:
+            self._initial_fetch = asyncio.get_running_loop().create_future()
+            self._initial_fetch.set_result(None)
         result = await self._fetch_remote()
         if result is not None:
             data, etag = result
@@ -182,8 +184,13 @@ class Registry:
         return data.models.get(air) or self._fallback.models.get(air)
 
     async def _ensure_fresh(self) -> RegistryData:
-        if not self._initial_fetch_attempted:
-            await self._initial_fetch()
+        # Every lookup made while the first fetch is under way waits for it,
+        # so parallel first calls all see the remote models. shield keeps a
+        # caller's cancellation from cancelling the fetch the others wait on.
+        if self._initial_fetch is None:
+            self._initial_fetch = asyncio.get_running_loop().create_task(self._fetch_initial())
+        if not self._initial_fetch.done():
+            await asyncio.shield(self._initial_fetch)
 
         now = time.monotonic()
         if self._cache is not None and self._cache.expires_at > now:
@@ -197,9 +204,7 @@ class Registry:
             return self._cache.data
         return self._fallback
 
-    async def _initial_fetch(self) -> None:
-        self._initial_fetch_attempted = True
-
+    async def _fetch_initial(self) -> None:
         async def attempt() -> tuple[RegistryData, str | None] | None:
             try:
                 return await self._fetch_remote()

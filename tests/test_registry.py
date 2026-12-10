@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any, cast
 
 import aiohttp
@@ -76,6 +77,46 @@ class TestFetch:
             await reg.get_modality_task_type("image")
             # All four lookups should share one fetch.
             assert session.count("GET", URL) == 1
+        finally:
+            await reg.close()
+
+    @pytest.mark.asyncio
+    async def test_lookups_made_during_the_first_fetch_wait_for_it(self) -> None:
+        class SlowResponse(MockResponse):
+            async def __aenter__(self) -> MockResponse:
+                await asyncio.sleep(0.02)
+                return self
+
+        session = MockSession()
+        session.add("GET", URL, SlowResponse(payload=SAMPLE_REGISTRY))
+        reg = _make_registry(session, fallback=RegistryData())
+        try:
+            results = await asyncio.gather(
+                reg.get_model_task_type("runware:101@1"),
+                reg.get_model_task_type("runware:400@1"),
+                reg.get_model_task_type("flux-2-dev"),
+            )
+            assert results == ["imageInference", "imageInference", "imageInference"]
+            assert session.count("GET", URL) == 1
+        finally:
+            await reg.close()
+
+    @pytest.mark.asyncio
+    async def test_cancelling_one_lookup_leaves_the_first_fetch_running(self) -> None:
+        class SlowResponse(MockResponse):
+            async def __aenter__(self) -> MockResponse:
+                await asyncio.sleep(0.02)
+                return self
+
+        session = MockSession()
+        session.add("GET", URL, SlowResponse(payload=SAMPLE_REGISTRY))
+        reg = _make_registry(session, fallback=RegistryData())
+        try:
+            first = asyncio.ensure_future(reg.get_model_task_type("runware:101@1"))
+            second = asyncio.ensure_future(reg.get_model_task_type("runware:400@1"))
+            await asyncio.sleep(0.005)
+            _ = first.cancel()
+            assert await second == "imageInference"
         finally:
             await reg.close()
 
