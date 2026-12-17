@@ -3,15 +3,15 @@ Client-side request validation against fetched schemas.
 
 Opt-in via `validate=True` on the SDK config or `RunOptions.validate=True` per
 call. Schemas are fetched from `https://schemas.runware.ai/resolve/:id`,
-compiled by fastjsonschema, and cached per-model. Concurrent first-hits for
-the same model share an asyncio.Future to avoid double-compile (which would
-break fastjsonschema state in some edge cases).
+compiled by fastjsonschema, and cached per model.
 """
 
 from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from concurrent.futures import Future
+from threading import Lock
 from typing import cast
 
 import aiohttp
@@ -25,13 +25,16 @@ from .logger import Logger
 Validator = Callable[[dict[str, object]], object]
 _JsonSchemaException: type[Exception] = fastjsonschema.JsonSchemaException
 
-_validator_cache: dict[str, asyncio.Future[Validator | None]] = {}
+# Each SyncRunware has its own loop. Share a thread-safe future only during the lookup.
+_validator_cache: dict[str, Future[Validator | None] | Validator | None] = {}
+_cache_lock = Lock()
 
 
 def clear_validator_cache() -> None:
     """Reset the in-process compiled-validator cache."""
-    _validator_cache.clear()
-    clear_docs_url_cache()
+    with _cache_lock:
+        _validator_cache.clear()
+        clear_docs_url_cache()
 
 
 async def validate_tasks(
@@ -66,33 +69,50 @@ async def _get_validator(
     log: Logger,
     session: aiohttp.ClientSession,
 ) -> Validator | None:
-    cached = _validator_cache.get(model)
-    if cached is not None:
-        return await cached
+    while True:
+        with _cache_lock:
+            if model not in _validator_cache:
+                future = Future[Validator | None]()
+                _validator_cache[model] = future
+                break
+            cached = _validator_cache[model]
+        if cached is None or callable(cached):
+            return cached
+        # Canceling a waiter must leave the lookup running. If its owner cancels,
+        # another caller takes over with its own session.
+        waiter = asyncio.wrap_future(cached)
+        await asyncio.wait({waiter})
+        if not waiter.cancelled():
+            return waiter.result()
 
-    loop = asyncio.get_running_loop()
-    future: asyncio.Future[Validator | None] = loop.create_future()
-    _validator_cache[model] = future
-
+    cacheable = False
+    validator: Validator | None = None
     try:
         schema = await _fetch_model_schema(model, log=log, session=session)
-        if schema is None:
-            future.set_result(None)
-            return None
-        # fastjsonschema is untyped; compile() returns the validator function.
-        validator = cast(
-            Validator,
-            fastjsonschema.compile(schema),  # pyright: ignore[reportUnknownMemberType]
-        )
-        future.set_result(validator)
-        return validator
-    except Exception as exc:
-        future.set_exception(exc)
-        _validator_cache.pop(model, None)
-        # Mark the exception as retrieved so asyncio's GC doesn't log
-        # "Future exception was never retrieved" when there are no waiters.
-        _ = future.exception()
+        if schema is not None:
+            validator = cast(
+                Validator,
+                fastjsonschema.compile(schema),  # pyright: ignore[reportUnknownMemberType]
+            )
+        cacheable = True
+    except aiohttp.ClientError:
+        # Skip local validation for callers sharing this lookup and retry on the next call.
+        pass
+    except asyncio.CancelledError:
+        future.cancel()
         raise
+    except BaseException as exc:
+        future.set_exception(exc)
+        raise
+    finally:
+        with _cache_lock:
+            if _validator_cache.get(model) is future:
+                if cacheable:
+                    _validator_cache[model] = validator
+                else:
+                    del _validator_cache[model]
+    future.set_result(validator)
+    return validator
 
 
 async def _fetch_model_schema(
@@ -107,15 +127,11 @@ async def _fetch_model_schema(
             if response.status == 404:
                 return None
             if not response.ok:
-                log.warn(
-                    f"Schema resolve failed for {model}: HTTP {response.status}",
-                    {"url": url},
-                )
-                return None
+                raise aiohttp.ClientError(f"HTTP {response.status}")
             payload = cast(dict[str, object], await response.json())
     except aiohttp.ClientError as exc:
         log.warn(f"Schema resolve error for {model}: {exc}", {"url": url})
-        return None
+        raise
 
     documentation = payload.get("documentation")
     if isinstance(documentation, str):

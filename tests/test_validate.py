@@ -137,40 +137,42 @@ class TestValidateTasks:
             _resolve_url("unknown:0@0"),
             MockResponse(status=404, payload={}),
         )
-        # No exception — non-curated models get skipped.
-        await validate_tasks(
-            [
-                {
-                    "taskType": "imageInference",
-                    "taskUUID": "u4",
-                    "model": "unknown:0@0",
-                    "anythingGoes": True,
-                }
-            ],
-            log=create_logger(False),
-            session=_as_aiohttp(session),
-        )
+        for _ in range(2):
+            await validate_tasks(
+                [{"taskType": "imageInference", "taskUUID": "u4", "model": "unknown:0@0"}],
+                log=create_logger(False),
+                session=_as_aiohttp(session),
+            )
+        assert session.count("GET", _resolve_url("unknown:0@0")) == 1
 
     @pytest.mark.asyncio
-    async def test_skips_when_network_fails(self) -> None:
-        session = MockSession()
-        session.add(
-            "GET",
-            _resolve_url("something:0@0"),
+    @pytest.mark.parametrize(
+        "failure",
+        [
+            MockResponse(status=503),
             MockResponse(exception=aiohttp.ClientConnectionError("network down")),
+        ],
+    )
+    async def test_retries_after_resolve_failure(self, failure: MockResponse) -> None:
+        model = "civitai:retry@1"
+        session = MockSession()
+        session.add("GET", _resolve_url(model), failure)
+        session.add(
+            "GET", _resolve_url(model), MockResponse(payload={"requestSchema": SDXL_SCHEMA})
         )
-        await validate_tasks(
-            [
-                {
-                    "taskType": "imageInference",
-                    "taskUUID": "u5",
-                    "model": "something:0@0",
-                    "anythingGoes": True,
-                }
-            ],
-            log=create_logger(False),
-            session=_as_aiohttp(session),
-        )
+        invalid: dict[str, object] = {
+            "taskType": "imageInference",
+            "taskUUID": "u5",
+            "model": model,
+        }
+        log = create_logger(False)
+
+        await validate_tasks([invalid], log=log, session=_as_aiohttp(session))
+        for _ in range(2):
+            with pytest.raises(RunwareError) as error:
+                await validate_tasks([invalid], log=log, session=_as_aiohttp(session))
+            assert error.value.code == "validation"
+        assert session.count("GET", _resolve_url(model)) == 2
 
     @pytest.mark.asyncio
     async def test_skips_when_task_has_no_model(self) -> None:
@@ -220,6 +222,79 @@ class TestValidateTasks:
             *(validate_tasks([t], log=log, session=_as_aiohttp(session)) for t in tasks)
         )
         assert session.count("GET", _resolve_url("civitai:concurrent@1")) == 1
+
+    @pytest.mark.asyncio
+    async def test_shares_pending_validator_across_event_loops(self) -> None:
+        model = "civitai:loops@1"
+        loop = asyncio.get_running_loop()
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        class PendingResponse(MockResponse):
+            async def json(self) -> Any:
+                started.set()
+                await release.wait()
+                return self.payload
+
+        session = MockSession()
+        session.add(
+            "GET", _resolve_url(model), PendingResponse(payload={"requestSchema": SDXL_SCHEMA})
+        )
+        log = create_logger(False)
+        valid: dict[str, object] = {
+            "taskType": "imageInference",
+            "taskUUID": "u1",
+            "model": model,
+            "positivePrompt": "ok",
+            "width": 1024,
+            "height": 1024,
+        }
+
+        async def other_client() -> None:
+            # Release the first fetch only once the second loop yields to its callbacks.
+            asyncio.get_running_loop().call_soon(loop.call_soon_threadsafe, release.set)
+            async with asyncio.timeout(3):
+                with pytest.raises(RunwareError) as error:
+                    await validate_tasks(
+                        [{"model": model}], log=log, session=_as_aiohttp(MockSession())
+                    )
+            assert error.value.code == "validation"
+
+        first = asyncio.create_task(validate_tasks([valid], log=log, session=_as_aiohttp(session)))
+        await asyncio.wait_for(started.wait(), 2)
+        try:
+            await asyncio.to_thread(asyncio.run, other_client())
+        finally:
+            release.set()
+            await first
+        assert session.count("GET", _resolve_url(model)) == 1
+
+    @pytest.mark.asyncio
+    async def test_canceling_a_lookup_lets_another_caller_retry(self) -> None:
+        model = "civitai:cancel@1"
+        started = asyncio.Event()
+
+        class BlockedResponse(MockResponse):
+            async def json(self) -> Any:
+                started.set()
+                await asyncio.Event().wait()
+
+        session = MockSession()
+        session.add("GET", _resolve_url(model), BlockedResponse())
+        log = create_logger(False)
+        task: dict[str, object] = {"model": model}
+        first = asyncio.create_task(validate_tasks([task], log=log, session=_as_aiohttp(session)))
+        await asyncio.wait_for(started.wait(), 2)
+        other = _session_with(model, SDXL_SCHEMA)
+        second = asyncio.create_task(validate_tasks([task], log=log, session=_as_aiohttp(other)))
+        await asyncio.sleep(0)
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        with pytest.raises(RunwareError) as error:
+            await asyncio.wait_for(second, 2)
+        assert error.value.code == "validation"
+        assert other.count("GET", _resolve_url(model)) == 1
 
     @pytest.mark.asyncio
     async def test_caches_docs_url_from_resolve(self) -> None:
