@@ -92,7 +92,7 @@
 - Every error of `run()`, `submit()` and `result()` includes the task's `task_uuid`, so `client.result(error.task_uuid)` collects a task whose wait was cancelled.
 - `run()` accepts the per-model TypedDicts, such as `BflFlux2Klein9bParams`, through one union per task type (`ImageInferenceModelParams`).
 - When the connection drops before the reply of a sync task, `run()` reads the result back with `getTaskDetails`, for a single inference task with one result.
-- `safety.blockContent` moderates the request's text and input images before generation, and rejects a flagged request with no charge.
+- `safety.blockContent` moderates the request's text, input images and input videos before generation, and rejects a flagged request with no charge.
 - `usage["promptTokensDetails"]` and `usage["completionTokensDetails"]`.
 - `includeUsage` and `usage` on GPT-Image-2.5 Flare, GPT-Image-2.5 Sunburst, GPT-Image-2.6 Flare, GPT-Image-2.6 Sunburst, MiniMax H3 Image, MiniMax H3 Image Highspeed, Nano Banana 2 Lite and Nano Banana 2.1.
 - Parameter and result types for these models. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
