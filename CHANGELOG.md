@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.2
+
+### Fixed
+
+- Two `SyncRunware` clients validating the same model at the same time could fail with `Future attached to a different loop`. They now share one schema lookup across event loops.
+- Canceling a schema lookup no longer leaves other calls waiting indefinitely.
+- If a network or server error interrupts a schema lookup, the next call with `validate=True` retries it. Previously the SDK skipped validation for that model until the cache was cleared.
+
 ## 2.4.1
 
 ### Fixed
