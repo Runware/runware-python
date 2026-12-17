@@ -17,7 +17,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write   # Trusted publishing — no API token needed
 
 jobs:
   build-and-test:
@@ -58,6 +57,10 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'testpypi'
+    permissions:
+      # Only the publishing jobs can mint the PyPI trusted-publishing token, so the
+      # build job, which installs dependencies and runs the tests, never can.
+      id-token: write
     environment:
       name: testpypi
       url: https://test.pypi.org/p/runware-sdk
@@ -76,6 +79,10 @@ jobs:
     if: |
       github.event_name == 'push' ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.target == 'pypi')
+    permissions:
+      # Only the publishing jobs can mint the PyPI trusted-publishing token, so the
+      # build job, which installs dependencies and runs the tests, never can.
+      id-token: write
     environment:
       name: pypi
       url: https://pypi.org/p/runware-sdk
