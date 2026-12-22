@@ -143,6 +143,49 @@ class TestDispatchErrorFrames:
         assert len(received_u1) == 1
         assert len(received_u2) == 1
 
+    def test_error_with_task_uuid_na_reaches_all_subscribers(self) -> None:
+        t = _transport()
+        received_u1: list[Any] = []
+        received_u2: list[Any] = []
+        t.subscribe_to_task("u1", received_u1.append)
+        t.subscribe_to_task("u2", received_u2.append)
+
+        # The API sends "N/A" on an error that belongs to no task.
+        error = {"code": "invalidApiKey", "message": "Invalid API key", "taskUUID": "N/A"}
+        t._dispatch({"errors": [error]})
+
+        assert received_u1 == [{"error": [error]}]
+        assert received_u2 == [{"error": [error]}]
+
+    def test_error_for_a_task_nobody_waits_for_leaves_the_others_alone(self) -> None:
+        t = _transport()
+        received: list[Any] = []
+        t.subscribe_to_task("u1", lambda r: None)
+        t.subscribe_to_task("u2", received.append)
+        t.unsubscribe_from_task("u1")
+
+        t._dispatch({"errors": [{"code": "invalidParams", "message": "Late error", "taskUUID": "u1"}]})
+        assert received == []
+
+        item = {"taskUUID": "u2", "imageURL": "x"}
+        t._dispatch({"data": [item]})
+        assert received == [{"data": [item]}]
+
+    def test_mixed_frame_sends_each_task_its_own_errors_and_the_general_one(self) -> None:
+        t = _transport()
+        received_u1: list[Any] = []
+        received_u2: list[Any] = []
+        t.subscribe_to_task("u1", received_u1.append)
+        t.subscribe_to_task("u2", received_u2.append)
+
+        own = {"message": "Invalid params", "taskUUID": "u1"}
+        late = {"message": "Late error", "taskUUID": "gone"}
+        general = {"message": "Server overloaded"}
+        t._dispatch({"errors": [own, late, general]})
+
+        assert received_u1 == [{"error": [own]}, {"error": [general]}]
+        assert received_u2 == [{"error": [general]}]
+
 
 class TestAuthFrameRobustness:
     """If the server emits a stray frame (ping, leftover data) before the auth

@@ -487,16 +487,17 @@ class WebSocketTransport:
             unrouted: list[LoosePayload] = []
             for err in errors_list:
                 task_uuid = err.get("taskUUID")
-                if isinstance(task_uuid, str):
+                # The API sends "N/A" on an error that belongs to no task.
+                if isinstance(task_uuid, str) and task_uuid != "N/A":
                     by_task.setdefault(task_uuid, []).append(err)
                 else:
                     unrouted.append(err)
-            delivered = False
             for task_uuid, errs in by_task.items():
                 request = self._in_flight.pop(task_uuid, None)
                 if task_uuid not in self._task_callbacks:
+                    # A canceled or timed out task keeps running on the API and can fail later.
+                    self._log.warn(f"Error for a task nobody is waiting for: {task_uuid}", errs)
                     continue
-                delivered = True
                 if (
                     request is not None
                     and request.resent
@@ -510,10 +511,10 @@ class WebSocketTransport:
                     _ = self._notify(task_uuid, {"data": [ack_item]})
                 else:
                     _ = self._notify(task_uuid, {"error": errs})
-            if unrouted or not delivered:
-                self._log.error("Unroutable WebSocket error", errors_list)
+            if unrouted:
+                self._log.error("Unroutable WebSocket error", unrouted)
                 for task_uuid in list(self._task_callbacks):
-                    _ = self._notify(task_uuid, {"error": errors_list})
+                    _ = self._notify(task_uuid, {"error": unrouted})
             return
 
         data = frame.get("data")

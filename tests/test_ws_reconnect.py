@@ -884,3 +884,52 @@ class TestTimeoutsOverWebSocket:
         assert "may still be running" not in str(exc_info.value)
         server.down = False
         await client.close()
+
+
+LATE_ERROR: dict[str, Any] = {
+    "errors": [{"code": "invalidParams", "message": "Late error", "taskUUID": "gone"}],
+}
+
+
+class TestLateErrors:
+    """The API keeps running a task the client gave up on, so its error can still arrive."""
+
+    @pytest.mark.asyncio
+    async def test_a_canceled_run_does_not_fail_another_one(self) -> None:
+        server = FakeServer()
+        client = _client(server)
+        canceled = asyncio.create_task(
+            client.run({**IMAGE_PARAMS, "taskUUID": "gone", "deliveryMethod": "sync"}),
+        )
+        other = asyncio.create_task(client.run({**IMAGE_PARAMS, "taskUUID": "other", "deliveryMethod": "sync"}))
+        await _wait_for(lambda: len(server.received) == 2)
+
+        _ = canceled.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            _ = await canceled
+        server.sockets[-1].deliver(LATE_ERROR)
+        server.sockets[-1].deliver(_success("other"))
+
+        results = await asyncio.wait_for(other, timeout=5)
+        assert results[0]["taskUUID"] == "other"
+        await client.close()
+
+    @pytest.mark.asyncio
+    async def test_a_run_that_timed_out_does_not_fail_another_one(self) -> None:
+        server = FakeServer()
+        client = _client(server)
+        expired = asyncio.create_task(client.run(
+            {**IMAGE_PARAMS, "taskUUID": "gone", "deliveryMethod": "sync"}, RunOptions(timeout=100),
+        ))
+        other = asyncio.create_task(client.run({**IMAGE_PARAMS, "taskUUID": "other", "deliveryMethod": "sync"}))
+        await _wait_for(lambda: len(server.received) == 2)
+
+        with pytest.raises(RunwareError) as exc_info:
+            _ = await expired
+        assert exc_info.value.code == "timeout"
+        server.sockets[-1].deliver(LATE_ERROR)
+        server.sockets[-1].deliver(_success("other"))
+
+        results = await asyncio.wait_for(other, timeout=5)
+        assert results[0]["taskUUID"] == "other"
+        await client.close()
