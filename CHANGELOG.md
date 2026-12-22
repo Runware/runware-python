@@ -1,5 +1,57 @@
 # Changelog
 
+## 2.5.0
+
+### Added
+
+- Parameter and result types for these models. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+  - Fish Audio S3 Pro (`fishaudio:s3@pro`)
+  - FLUX 3.1 Video (`bfl:flux@3.1-video`)
+  - Hy3D 3.6 (`tencent:hunyuan-3d@3.6`)
+  - Ideogram 4.6 Layerize (`ideogram:4.6@layerize`)
+  - Kling 4.5 Preview (`klingai:kling-video@4.5-preview`)
+  - LTX Reframe (`lightricks:ltx@reframe`)
+  - LTX-2.3 Pro (`lightricks:ltx@2.3-pro`)
+  - MAI-Transcribe-2.5 (`microsoft:mai-transcribe@2.5`)
+  - MiniMax Speech 02 (`minimax:speech@02`)
+  - Muse Image 2 (`meta:muse@image-2`)
+  - Muse Video 2 (`meta:muse@video-2`)
+  - P-Image-2 (`prunaai:p-image@2`)
+  - PixVerse V7 (`pixverse:pixverse@7`)
+  - Qwen-Audio-3.1-TTS-Plus (`alibaba:qwen-audio@3.1-tts-plus`)
+  - Seed Audio 1.5 (`bytedance:seed-audio@1.5`)
+  - Seed3D 3.0 (`bytedance:seed3d@3.0`)
+  - Seedance 2.6 (`bytedance:seedance@2.6`)
+  - Seedance 2.6 Flash (`bytedance:seedance@2.6-flash`)
+  - Topaz Labs Aion (`topazlabs:aion@1`)
+  - Topaz Labs Apollo (`topazlabs:apollo@8`)
+  - Topaz Labs Apollo Fast (`topazlabs:apollo-fast@2`)
+  - Topaz Labs Chronos (`topazlabs:chronos@2`)
+  - Topaz Labs Chronos Fast (`topazlabs:chronos-fast@3`)
+  - Topaz Labs Starlight 2.7 (`topazlabs:starlight@2.7`)
+- `contentMarking` in the params of the image, video and audio models that take it. It picks the marks of one task, `none`, `c2pa`, `watermark` or `full`, over the workspace setting. See [Content Marking](https://runware.ai/docs/models-api/content-marking#choosing-marks-per-task).
+- `CaptionAudioParams`, the params of a `caption` task on an audio file.
+- `4k` in `resolution` for HappyWan Prime (`alibaba:happywan@prime`).
+- `outputs` on the results of Gemini Nano Banana 3 (`google:gemini-nano-banana@3`), which holds the layers it returns.
+- `includeUsage`, and `usage` on the results, for Gemini Omni Flash 1.2 (`google:gemini@omni-flash-1.2`).
+
+### Removed
+
+- `photoMaker` is gone from the params of the SDXL models (`SdxlArchParams` and `civitai:101055@128078`), and `acePlusPlus` from FLUX.1 Fill [dev] (`runware:102@1`). [Image editing models](https://runware.ai/docs/models#best-image-editing) replace both.
+- Types for these models:
+  - Dia2 2B (`runware:dia2@2b`), removed on December 22, 2026
+  - Gemini 3.1 Flash TTS (`google:gemini@3.1-flash-tts`), removed on December 18, 2026
+  - GPT-5 Mini (`openai:gpt@5-mini`), removed on December 11, 2026
+  - GPT-5 Nano (`openai:gpt@5-nano`), removed on December 11, 2026
+  - Inworld TTS-1.5 Max (`inworld:tts@1.5-max`), removed on December 15, 2026
+  - Inworld TTS-1.5 Mini (`inworld:tts@1.5-mini`), removed on December 15, 2026
+
+### Fixed
+
+- The types of these models no longer offer schedulers the API refuses:
+  - Juggernaut Z (`rundiffusion:200@100`), Juggernaut Z Fast (`rundiffusion:300@100`) and Z-Image (`runware:z-image@0`), `Euler Exponential`
+  - Kandinsky 5.0 Image Lite (`runware:kandinsky-5.0-image-lite@1`), `Euler Trailing`, `DDPM` and `PNDM`
+
 ## 2.4.2
 
 ### Fixed
