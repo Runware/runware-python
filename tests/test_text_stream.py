@@ -93,8 +93,20 @@ class TestIngestionAndAccumulation:
         assert result.reasoning_content == "thinking done"
         assert result.finish_reason == "stop"
         assert result.cost == pytest.approx(0.0042)
+        assert result.list_cost is None
         assert result.task_uuid == "u-final"
         assert result.usage == {"promptTokens": 5, "completionTokens": 10}
+
+    @pytest.mark.asyncio
+    async def test_result_keeps_the_list_cost_of_a_discounted_request(self) -> None:
+        s = _bare_stream()
+        s._ingest(TextStreamChunk(text="hi"))
+        s._ingest(TextStreamChunk(finish_reason="stop", cost=0.0042, list_cost=0.006))
+        s._finish()
+
+        result = await s.result()
+        assert result.cost == pytest.approx(0.0042)
+        assert result.list_cost == pytest.approx(0.006)
 
     @pytest.mark.asyncio
     async def test_text_convenience_returns_full_text(self) -> None:

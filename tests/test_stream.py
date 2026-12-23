@@ -60,6 +60,14 @@ class TestParseSseLine:
         assert chunk is not None
         assert chunk.usage == {"totalTokens": 42, "promptTokens": 10}
         assert chunk.cost == pytest.approx(0.0042)
+        assert chunk.list_cost is None
+
+    def test_parses_list_cost_of_a_discounted_request(self) -> None:
+        payload = json.dumps({"delta": {}, "cost": 0.0042, "listCost": 0.006})
+        chunk = parse_sse_line(f"data: {payload}")
+        assert chunk is not None
+        assert chunk.cost == pytest.approx(0.0042)
+        assert chunk.list_cost == pytest.approx(0.006)
 
     def test_raises_on_error_envelope_errors(self) -> None:
         payload = json.dumps(

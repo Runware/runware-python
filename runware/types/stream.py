@@ -16,6 +16,7 @@ class TextStreamChunk:
     cost: float | None = None
     result_index: int | None = None
     task_uuid: str | None = None
+    list_cost: float | None = None
 
 
 @dataclass
@@ -31,3 +32,4 @@ class TextStreamResult:
     raw_chunks: list[TextStreamChunk] = field(
         default_factory=lambda: list[TextStreamChunk]()
     )
+    list_cost: float | None = None

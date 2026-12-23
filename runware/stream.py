@@ -76,6 +76,11 @@ def parse_sse_line(line: str) -> TextStreamChunk | None:
             if isinstance(obj.get("cost"), (int, float))
             else None
         ),
+        list_cost=(
+            float(cast(float, obj["listCost"]))
+            if isinstance(obj.get("listCost"), (int, float))
+            else None
+        ),
         result_index=(
             int(cast(int, obj["resultIndex"]))
             if isinstance(obj.get("resultIndex"), int)
@@ -335,6 +340,8 @@ def _accumulate(chunks: list[TextStreamChunk]) -> TextStreamResult:
             result.usage = c.usage
         if c.cost is not None:
             result.cost = c.cost
+        if c.list_cost is not None:
+            result.list_cost = c.list_cost
         if c.task_uuid and result.task_uuid is None:
             result.task_uuid = c.task_uuid
     result.text = "".join(text_parts)
@@ -354,6 +361,8 @@ def _dump_chunk(chunk: TextStreamChunk) -> str:
         payload["usage"] = chunk.usage
     if chunk.cost is not None:
         payload["cost"] = chunk.cost
+    if chunk.list_cost is not None:
+        payload["listCost"] = chunk.list_cost
     return json.dumps(payload, default=str)
 
 
