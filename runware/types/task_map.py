@@ -1,5 +1,5 @@
 """
-AUTO-GENERATED from runware schemas v20261222162747 — do not edit manually.
+AUTO-GENERATED from runware schemas v20261223155217 — do not edit manually.
 
 Re-run `uv run python scripts/generate_types.py` after bumping
 `runware/_schemas_version.py` to refresh.
@@ -10,9 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, NotRequired, TypedDict
 
-SCHEMAS_VERSION = "20261222162747"
+SCHEMAS_VERSION = "20261223155217"
 
-TaskType = Literal["3dInference", "audioInference", "caption", "controlNetPreprocess", "imageInference", "imageMasking", "promptEnhance", "removeBackground", "textInference", "tools", "training", "upscale", "vectorize", "videoInference"]
+TaskType = Literal["3dInference", "audioInference", "caption", "controlNetPreprocess", "imageInference", "imageMasking", "promptEnhance", "removeBackground", "textInference", "tools", "training", "upscale", "vectorize", "videoInference", "worldInference"]
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,7 @@ class SkyworkSkyreelsV4Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -90,6 +91,7 @@ class LumaRay32Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -126,6 +128,7 @@ class LumaUni1Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -162,6 +165,7 @@ class LumaUni1MaxResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -197,6 +201,7 @@ class BooguImage01EditTurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -235,6 +240,7 @@ class BooguImage01EditResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -273,6 +279,7 @@ class ViduQ2ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -309,6 +316,7 @@ class ViduQ1ImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -347,6 +355,7 @@ class ViduQ3Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -385,6 +394,7 @@ class ViduQ3TurboResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -423,6 +433,7 @@ class Vidu20Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -462,6 +473,7 @@ class ViduQ1ClassicResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -500,6 +512,7 @@ class ViduQ1Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -538,6 +551,7 @@ class ViduQ2TurboResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -578,6 +592,7 @@ class AlibabaWan26FlashResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -616,6 +631,7 @@ class AlibabaQwenImage21TurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -649,6 +665,7 @@ class AlibabaQwen3Tts17bCustomvoiceResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -685,6 +702,7 @@ class AlibabaHappywanPrimeResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -723,6 +741,7 @@ class AlibabaWan30PrimeResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -761,6 +780,7 @@ class AlibabaQwenImage21ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -801,12 +821,42 @@ class AlibabaWan25PreviewResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
     videoDataURI: NotRequired[str]
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
+
+class AlibabaHappyoyster15AdventureParams(TypedDict, total=False):
+    """Inference params for curated model `alibaba:happyoyster@1.5-adventure` (slug: alibaba-happyoyster-1-5-adventure)."""
+
+    model: Literal['alibaba:happyoyster@1.5-adventure']
+    inputs: dict[str, object]
+    positivePrompt: NotRequired[str]
+    resolution: NotRequired[Literal['480p', '720p']]
+    duration: NotRequired[Literal[60, 90, 120]]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['worldInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    ttl: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class AlibabaHappyoyster15AdventureResult(TypedDict, total=False):
+    """Inference result for curated model `alibaba:happyoyster@1.5-adventure` (slug: alibaba-happyoyster-1-5-adventure)."""
+
+    taskType: Literal['worldInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    videoUUID: NotRequired[str]
+    videoURL: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+    outputs: NotRequired[dict[str, object]]
 
 class AlibabaWan27ImageProParams(TypedDict, total=False):
     """Inference params for curated model `alibaba:wan@2.7-image-pro` (slug: alibaba-wan2-7-image-pro)."""
@@ -839,6 +889,7 @@ class AlibabaWan27ImageProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -878,6 +929,7 @@ class AlibabaQwenImage30Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -923,6 +975,7 @@ class AlibabaQwenImageEdit2511Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -968,6 +1021,7 @@ class AlibabaQwenImageEditPlusResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1004,6 +1058,7 @@ class AlibabaWan25PreviewImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1045,6 +1100,7 @@ class AlibabaQwenImageLayeredResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1083,6 +1139,7 @@ class AlibabaQwenImage20ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1115,6 +1172,7 @@ class AlibabaQwen3Tts17bVoicedesignResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -1151,6 +1209,7 @@ class AlibabaWan27ImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1199,6 +1258,7 @@ class AlibabaQwenImage2512Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1238,6 +1298,7 @@ class AlibabaWan30Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -1285,6 +1346,7 @@ class AlibabaZImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1333,6 +1395,7 @@ class AlibabaQwenImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1366,6 +1429,7 @@ class AlibabaQwenAudio31TtsPlusResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -1402,6 +1466,7 @@ class AlibabaHappywanResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -1441,6 +1506,7 @@ class AlibabaWan26Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -1486,6 +1552,7 @@ class AlibabaQwenImageEditResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1524,6 +1591,7 @@ class AlibabaHappyhorse11Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -1564,6 +1632,7 @@ class AlibabaWan27Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -1602,6 +1671,7 @@ class AlibabaWan26ImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1634,6 +1704,7 @@ class AlibabaQwen3Tts17bBaseResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -1657,6 +1728,7 @@ class AlibabaQwen25Vl7bInstructResult(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
 
 class AlibabaHappyhorse10Params(TypedDict, total=False):
@@ -1691,6 +1763,7 @@ class AlibabaHappyhorse10Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -1716,6 +1789,7 @@ class AlibabaQwen25Vl3bInstructResult(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
 
 class AlibabaQwenImage20Params(TypedDict, total=False):
@@ -1749,6 +1823,7 @@ class AlibabaQwenImage20Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1796,6 +1871,7 @@ class AlibabaZImageTurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1835,6 +1911,7 @@ class AlibabaQwenImage30ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -1866,6 +1943,7 @@ class ZaiGlm51Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -1896,6 +1974,7 @@ class FishAudioS21ProResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -1927,6 +2006,7 @@ class FishAudioS3ProResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -1956,6 +2036,7 @@ class MicrosoftTrellis2Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
     seed: NotRequired[int]
 
@@ -1977,6 +2058,7 @@ class MicrosoftMaiTranscribe25Result(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     structuredData: NotRequired[dict[str, object]]
 
@@ -2008,6 +2090,7 @@ class ExactlyPhotoBrightPulseResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2042,6 +2125,7 @@ class ExactlyPhotoWarmLightResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2076,6 +2160,7 @@ class ExactlyPhotoJourneyResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2099,6 +2184,7 @@ class ExactlyIllustrativeTrainingResult(TypedDict, total=False):
     taskType: Literal['training']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     air: str
     outputs: dict[str, object]
 
@@ -2130,6 +2216,7 @@ class ExactlyPhotoGrainFilmLookResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2164,6 +2251,7 @@ class ExactlyPhotoDistantRealityResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2198,6 +2286,7 @@ class ExactlyPhotoExtremeContrastResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2231,6 +2320,7 @@ class CreatifyAuroraV1FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -2264,6 +2354,7 @@ class CreatifyAuroraV1Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -2297,6 +2388,7 @@ class IdeogramObjectRemoverResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2335,6 +2427,7 @@ class Ideogram20RemixResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2363,6 +2456,7 @@ class IdeogramRemoveBackgroundResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2398,6 +2492,7 @@ class Ideogram45PreciseEditResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2435,6 +2530,7 @@ class Ideogram20Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2470,6 +2566,7 @@ class Ideogram40Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2505,6 +2602,7 @@ class IdeogramLayerizeTextResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2544,6 +2642,7 @@ class Ideogram30RemixResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2578,6 +2677,7 @@ class Ideogram30ReplaceBackgroundResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2615,6 +2715,7 @@ class Ideogram45Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2651,6 +2752,7 @@ class Ideogram30ReframeResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2686,6 +2788,7 @@ class Ideogram2aResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2723,6 +2826,7 @@ class Ideogram40RemixResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2762,6 +2866,7 @@ class Ideogram30Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2798,6 +2903,7 @@ class Ideogram46PreciseEditResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2831,6 +2937,7 @@ class IdeogramVector10Result(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2866,6 +2973,7 @@ class Ideogram2aRemixResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2900,6 +3008,7 @@ class Ideogram30EditResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2935,6 +3044,7 @@ class Ideogram46LayerizeResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -2973,6 +3083,7 @@ class Ideogram46Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3014,6 +3125,7 @@ class Ideogram40qResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3051,6 +3163,7 @@ class RunwayGen4ImageTurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3088,6 +3201,7 @@ class RunwayGen45Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -3121,6 +3235,7 @@ class RunwayAleph20Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -3157,6 +3272,7 @@ class RunwayGen4ImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3194,6 +3310,7 @@ class RunwayGen4TurboResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -3231,6 +3348,7 @@ class BflFlux11ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3275,6 +3393,7 @@ class BflFlux2Klein9bBaseResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3315,6 +3434,7 @@ class BflFlux2FlexResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3349,6 +3469,7 @@ class BflFluxEraseResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3386,6 +3507,7 @@ class BflFlux31VideoResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -3418,6 +3540,7 @@ class BflFlux3UpscalerResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -3454,6 +3577,7 @@ class BflFlux3VideoResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -3490,6 +3614,7 @@ class BflFluxVirtualTryOnResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3528,6 +3653,7 @@ class BflFlux1KontextMaxResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3566,6 +3692,7 @@ class BflFlux2MaxResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3606,6 +3733,7 @@ class BflFlux3ImageKleinResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3650,6 +3778,7 @@ class BflFlux2Klein9bResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3685,6 +3814,7 @@ class BflFluxOutpaintingResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3728,6 +3858,7 @@ class BflFlux2Klein4bResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3766,6 +3897,7 @@ class BflFlux1FillProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3804,6 +3936,7 @@ class BflFlux1ExpandProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3837,6 +3970,7 @@ class BflFluxVideoEditFastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -3880,6 +4014,7 @@ class BflFlux2Klein9bKvResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3924,6 +4059,7 @@ class BflFlux2DevResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -3977,6 +4113,7 @@ class BflFlux1DevResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4015,6 +4152,7 @@ class BflFlux31ImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4051,6 +4189,7 @@ class BflFlux11ProUltraResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4089,6 +4228,7 @@ class BflFlux3ImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4138,6 +4278,7 @@ class BflFlux1SchnellResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4191,6 +4332,7 @@ class BflFlux1FillDevResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4229,6 +4371,7 @@ class BflFlux2ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4267,6 +4410,7 @@ class BflFlux1KontextProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4309,6 +4453,7 @@ class BflFlux3ImageKleinBaseResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4354,6 +4499,7 @@ class BflFlux1KontextDevResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4398,6 +4544,7 @@ class BflFlux2Klein4bBaseResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4432,6 +4579,7 @@ class TopazlabsChronos2Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4465,6 +4613,7 @@ class TopazlabsApollo8Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4498,6 +4647,7 @@ class TopazlabsChronosFast3Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4531,6 +4681,7 @@ class TopazlabsProteus4Result(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4563,6 +4714,7 @@ class TopazlabsStarlight27Result(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4595,6 +4747,7 @@ class TopazlabsApolloFast2Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4628,6 +4781,7 @@ class TopazlabsAion1Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4660,6 +4814,7 @@ class TopazlabsStarlightPrecise25Result(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4690,6 +4845,7 @@ class TopazlabsWonder35Result(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4720,6 +4876,7 @@ class TopazlabsFaceRecovery3Result(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4752,6 +4909,7 @@ class TopazlabsWonder4Result(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4786,6 +4944,7 @@ class PrunaaiPVideoEditResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4823,6 +4982,7 @@ class PrunaaiPImageIdeogramResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -4856,6 +5016,7 @@ class PrunaaiPVideoUpscaleResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4894,6 +5055,7 @@ class PrunaaiPVideoResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4928,6 +5090,7 @@ class PrunaaiPVideo2ProLipsyncResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -4963,6 +5126,7 @@ class PrunaaiPImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -5002,6 +5166,7 @@ class PrunaaiPVideo2Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5035,6 +5200,7 @@ class PrunaaiPImageUpscaleResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -5071,6 +5237,7 @@ class PrunaaiPVideoAvatarResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5108,6 +5275,7 @@ class PrunaaiPImageEditResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -5144,6 +5312,7 @@ class PrunaaiPVideoReplaceResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5183,6 +5352,7 @@ class PrunaaiPImage2Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -5222,6 +5392,7 @@ class PrunaaiPVideo2ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5257,6 +5428,7 @@ class PrunaaiPVideo2ProReplaceResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5293,6 +5465,7 @@ class PrunaaiPVideoAnimateResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5330,6 +5503,7 @@ class PrunaaiPVideo2ProAvatarResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5366,6 +5540,7 @@ class PrunaaiPImageTryOnResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -5397,6 +5572,7 @@ class Meshy6Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class Meshy75Params(TypedDict, total=False):
@@ -5423,6 +5599,7 @@ class Meshy75Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class StabilityaiStableDiffusion3Params(TypedDict, total=False):
@@ -5467,6 +5644,7 @@ class StabilityaiStableDiffusion3Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -5522,6 +5700,7 @@ class StabilityaiStableDiffusionXlV10VaeFixResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -5554,6 +5733,7 @@ class InworldTts2Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -5590,6 +5770,7 @@ class PixverseV7Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5629,6 +5810,7 @@ class PixverseV4Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5669,6 +5851,7 @@ class PixverseV45Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5709,6 +5892,7 @@ class PixverseV55Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5749,6 +5933,7 @@ class PixverseV56Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5789,6 +5974,7 @@ class PixverseV6Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5829,6 +6015,7 @@ class PixverseV5Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5869,6 +6056,7 @@ class PixverseV35Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5902,6 +6090,7 @@ class PixverseLipsyncResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5940,6 +6129,7 @@ class PixverseV5FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -5976,6 +6166,7 @@ class PixverseModifyResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6015,6 +6206,7 @@ class PixverseV6MaxResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6051,6 +6243,7 @@ class MireloSfx15Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -6083,6 +6276,7 @@ class TripoV31Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
     seed: NotRequired[int]
 
@@ -6112,6 +6306,7 @@ class TripoV35Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
     seed: NotRequired[int]
 
@@ -6146,6 +6341,7 @@ class OpenaiGptImage25SunburstResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6178,6 +6374,7 @@ class OpenaiGpt54ProResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -6212,6 +6409,7 @@ class OpenaiGptImage2Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6243,6 +6441,7 @@ class OpenaiGpt54MiniResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -6265,6 +6464,7 @@ class OpenaiClipVitL14Result(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
 
 class OpenaiGptImage25FlareParams(TypedDict, total=False):
@@ -6298,6 +6498,7 @@ class OpenaiGptImage25FlareResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6330,6 +6531,7 @@ class OpenaiGpt54NanoResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -6359,6 +6561,7 @@ class OpenaiGpt55Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -6394,6 +6597,7 @@ class OpenaiGptImage26SunburstResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6432,6 +6636,7 @@ class OpenaiGptImage26FlareResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6464,6 +6669,7 @@ class OpenaiGpt54Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -6492,6 +6698,7 @@ class XaiTtsResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -6527,6 +6734,7 @@ class XaiGrokImagineImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6564,6 +6772,7 @@ class XaiGrokImagineImage20Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6601,6 +6810,7 @@ class XaiGrokImagineVideo15Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6637,6 +6847,7 @@ class XaiGrokImagineVideo15LiteResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6673,6 +6884,7 @@ class XaiGrokImagineVideoResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6704,6 +6916,7 @@ class XaiGrok43Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -6742,6 +6955,7 @@ class BaiduErnieImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6782,6 +6996,7 @@ class BaiduErnieImageTurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -6817,6 +7032,7 @@ class LightricksLtxReframeResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6854,6 +7070,7 @@ class LightricksLtx25FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6894,6 +7111,7 @@ class LightricksLtx2Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6926,6 +7144,7 @@ class LightricksLtxCompositingResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -6968,6 +7187,7 @@ class LightricksLtx23Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7006,6 +7226,7 @@ class LightricksLtx25ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7043,6 +7264,7 @@ class LightricksLtx23ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7082,6 +7304,7 @@ class LightricksLtx23FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7116,6 +7339,7 @@ class LightricksLtxShotEditResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7168,6 +7392,7 @@ class RundiffusionJuggernautProFluxResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -7215,6 +7440,7 @@ class RundiffusionJuggernautZFastResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -7262,6 +7488,7 @@ class RundiffusionJuggernautZResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -7315,6 +7542,7 @@ class RundiffusionJuggernautBaseFluxResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -7367,6 +7595,7 @@ class RundiffusionJuggernautLightningFluxResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -7398,6 +7627,7 @@ class MetaSam3dObjectsResult(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
     seed: NotRequired[int]
 
@@ -7432,6 +7662,7 @@ class MetaMuseImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -7468,6 +7699,7 @@ class MetaMuseImage2Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -7492,6 +7724,7 @@ class MetaLlava16Mistral7bResult(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
 
 class MetaMuseVideo2Params(TypedDict, total=False):
@@ -7523,6 +7756,7 @@ class MetaMuseVideo2Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7555,6 +7789,7 @@ class Sync3Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7587,6 +7822,7 @@ class SyncLipsync2Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7619,6 +7855,7 @@ class SyncLipsync2ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7651,6 +7888,7 @@ class SyncReact1Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7683,6 +7921,7 @@ class HeygenVoice10Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -7720,6 +7959,7 @@ class HeygenAvatarIvResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7753,6 +7993,7 @@ class HeygenVideoTranslate10Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7791,6 +8032,7 @@ class HeygenVideo10Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7827,6 +8069,7 @@ class HeygenVideoAgentResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7859,6 +8102,7 @@ class HeygenVoice10TurboFreeResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -7891,6 +8135,7 @@ class HeygenVoice10TurboResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -7928,6 +8173,7 @@ class HeygenAvatar6Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -7964,6 +8210,7 @@ class HeygenAvatarVResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -8001,6 +8248,7 @@ class HeygenAvatar6TurboResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -8038,6 +8286,7 @@ class Krea2MediumTurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8076,6 +8325,7 @@ class Krea2MediumResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8115,6 +8365,7 @@ class Krea3Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8168,6 +8419,7 @@ class KreaFlux1KreaDevResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8210,6 +8462,7 @@ class Krea2RawResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8248,6 +8501,7 @@ class Krea2LargeResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8288,6 +8542,7 @@ class Krea2TurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8327,6 +8582,7 @@ class GoogleVeo31LiteResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -8361,6 +8617,7 @@ class GoogleGemini35FlashResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -8392,6 +8649,7 @@ class GoogleGemini38FlashTtsResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -8432,6 +8690,7 @@ class GoogleNanoBanana2LiteResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8465,6 +8724,7 @@ class GoogleLyria3ClipResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -8504,6 +8764,7 @@ class GoogleNanoBanana2Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8543,6 +8804,7 @@ class GoogleVeo31Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -8582,6 +8844,7 @@ class GoogleGeminiOmniFlash12Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -8622,6 +8885,7 @@ class GoogleGeminiNanoBanana3Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8661,6 +8925,7 @@ class GoogleNanoBananaResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8699,6 +8964,7 @@ class GoogleVeo31FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -8732,6 +8998,7 @@ class GoogleGemini31FlashLiteResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -8761,6 +9028,7 @@ class GoogleGemini31ProResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -8790,6 +9058,7 @@ class GoogleLyria3ProResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -8821,6 +9090,7 @@ class GoogleGemini3FlashResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -8858,6 +9128,7 @@ class GoogleNanoBananaProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8898,6 +9169,7 @@ class GoogleNanoBanana21Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -8930,6 +9202,7 @@ class AnthropicClaudeHaiku45Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -8958,6 +9231,7 @@ class AnthropicClaudeOpus48Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -8986,6 +9260,7 @@ class AnthropicClaudeOpus47Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -9015,6 +9290,7 @@ class AnthropicClaudeFable5Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -9044,6 +9320,7 @@ class AnthropicClaudeSonnet46Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -9079,6 +9356,7 @@ class BytedanceSeedream50ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9118,6 +9396,7 @@ class BytedanceSeedance25FlashResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9157,6 +9436,7 @@ class BytedanceSeedance26FlashResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9190,6 +9470,7 @@ class BytedanceVideoEnhancementProResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9218,6 +9499,7 @@ class BytedanceVideoUpscalerResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9254,6 +9536,7 @@ class BytedanceSeedance20MiniResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9283,6 +9566,7 @@ class BytedanceSeed3d30Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class BytedanceSeedAudio15Params(TypedDict, total=False):
@@ -9312,6 +9596,7 @@ class BytedanceSeedAudio15Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -9349,6 +9634,7 @@ class BytedanceSeedance20Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9386,6 +9672,7 @@ class BytedanceSeedream40Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9425,6 +9712,7 @@ class BytedanceSeedance10ProFastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9458,6 +9746,7 @@ class BytedanceSeedAudio10Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -9489,6 +9778,7 @@ class BytedanceVideoEnhancementStandardResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9526,6 +9816,7 @@ class BytedanceSeedance26Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9565,6 +9856,7 @@ class BytedanceSeedream45Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9603,6 +9895,7 @@ class BytedanceSeedream55Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9641,6 +9934,7 @@ class BytedanceSeedream50FlashResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9680,6 +9974,7 @@ class BytedanceSeedance25Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9713,6 +10008,7 @@ class BytedanceOmnihuman1Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9749,6 +10045,7 @@ class BytedanceSeedream50LiteResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9787,6 +10084,7 @@ class BytedanceSeedance10ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9822,6 +10120,7 @@ class BytedanceOmnihuman15Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9860,6 +10159,7 @@ class BytedanceSeedance20FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -9895,6 +10195,7 @@ class RecraftV41FlashResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9930,6 +10231,7 @@ class RecraftV4ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9958,6 +10260,7 @@ class RecraftVectorizeResult(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -9993,6 +10296,7 @@ class RecraftV4StylesProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10029,6 +10333,7 @@ class RecraftV41ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10060,6 +10365,7 @@ class RecraftV4VectorResult(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10094,6 +10400,7 @@ class RecraftV41Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10126,6 +10433,7 @@ class RecraftV4StylesProVectorResult(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10161,6 +10469,7 @@ class RecraftV4Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10193,6 +10502,7 @@ class RecraftV4StylesVectorResult(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10221,6 +10531,7 @@ class RecraftRemoveBackgroundResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10256,6 +10567,7 @@ class RecraftV41UtilityResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10291,6 +10603,7 @@ class RecraftV41UtilityProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10327,6 +10640,7 @@ class RecraftV4StylesResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10359,6 +10673,7 @@ class RecraftV4ProVectorResult(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10395,6 +10710,7 @@ class MinimaxHailuo23Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10433,6 +10749,7 @@ class MinimaxH3Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10472,6 +10789,7 @@ class MinimaxH3ImageResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10511,6 +10829,7 @@ class MinimaxH3MaxTurboResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10550,6 +10869,7 @@ class MinimaxH3ImageHighspeedResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -10588,6 +10908,7 @@ class Minimax01DirectorResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10619,6 +10940,7 @@ class MinimaxSpeech28Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -10655,6 +10977,7 @@ class MinimaxH3HighspeedResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10693,6 +11016,7 @@ class MinimaxHailuo02Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10730,6 +11054,7 @@ class Minimax01Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10768,6 +11093,7 @@ class MinimaxH3MaxResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10802,6 +11128,7 @@ class MinimaxMusicCoverResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -10839,6 +11166,7 @@ class MinimaxH3FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10877,6 +11205,7 @@ class MinimaxH3LiteResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10908,6 +11237,7 @@ class MinimaxM3Result(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -10944,6 +11274,7 @@ class MinimaxHailuo23FastResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -10981,6 +11312,7 @@ class Minimax01LiveResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11014,6 +11346,7 @@ class MinimaxMusic26Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -11045,6 +11378,7 @@ class MinimaxSpeech02Result(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -11073,6 +11407,7 @@ class BriaRmbgV20Result(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11110,6 +11445,7 @@ class BriaFibo20EditResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11140,6 +11476,7 @@ class BriaVideoBackgroundRemovalResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11178,6 +11515,7 @@ class BriaFiboLiteResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11209,6 +11547,7 @@ class BriaVideoIncreaseResolutionResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11244,6 +11583,7 @@ class BriaFiboEditToolsResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11275,6 +11615,7 @@ class BriaImageIncreaseResolutionResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11311,6 +11652,7 @@ class BriaImageReplaceBackgroundResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11344,6 +11686,7 @@ class BriaVideoEraserResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11382,6 +11725,7 @@ class Bria32Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11420,6 +11764,7 @@ class BriaFibo20Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11458,6 +11803,7 @@ class KlingaiVideo30Omni4kResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11490,6 +11836,7 @@ class KlingaiAvatar20StandardResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11527,6 +11874,7 @@ class KlingaiVideo30TurboResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11559,6 +11907,7 @@ class KlingaiLipSyncResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11595,6 +11944,7 @@ class KlingaiImage30Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -11631,6 +11981,7 @@ class KlingaiVideoO1ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11664,6 +12015,7 @@ class KlingaiVideo26StandardResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11700,6 +12052,7 @@ class KlingaiVideo40FlashResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11737,6 +12090,7 @@ class KlingaiVideo304kResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11773,6 +12127,7 @@ class KlingaiVideoO1StandardResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11810,6 +12165,7 @@ class KlingaiVideo30OmniStandardResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11847,6 +12203,7 @@ class Klingai25TurboProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11884,6 +12241,7 @@ class KlingaiVideo30StandardResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11921,6 +12279,7 @@ class KlingaiVideo30OmniProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11958,6 +12317,7 @@ class KlingaiVideo30ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -11995,6 +12355,7 @@ class KlingaiVideo40Result(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -12030,6 +12391,7 @@ class Klingai25TurboStandardResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -12066,6 +12428,7 @@ class KlingaiImageO1Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12098,6 +12461,7 @@ class KlingaiAvatar20ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -12136,6 +12500,7 @@ class KlingaiVideo26ProResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -12173,6 +12538,7 @@ class KlingaiVideo45PreviewResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -12211,6 +12577,7 @@ class KlingaiImage40Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12246,6 +12613,7 @@ class KlingaiImageO3Result(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12283,6 +12651,7 @@ class SourcefulRiverflow25ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12319,6 +12688,7 @@ class SourcefulRiverflow20FastResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12356,6 +12726,7 @@ class SourcefulRiverflow25FastResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12392,6 +12763,7 @@ class SourcefulRiverflow20ProResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12419,6 +12791,7 @@ class ControlnetPreprocessLineartResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -12447,6 +12820,7 @@ class BirefnetMassiveTrDis5kTrTesResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12475,6 +12849,7 @@ class BirefnetV1BaseResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12498,6 +12873,7 @@ class OpenAgeDetectionResult(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     structuredData: dict[str, object]
 
 class Kandinsky50ImageLiteParams(TypedDict, total=False):
@@ -12536,6 +12912,7 @@ class Kandinsky50ImageLiteResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12564,6 +12941,7 @@ class ControlnetPreprocessTileResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -12587,6 +12965,7 @@ class Qwen25Vl7bAgeDetectorResult(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     structuredData: dict[str, object]
 
 class ControlnetPreprocessNormalbaeParams(TypedDict, total=False):
@@ -12610,6 +12989,7 @@ class ControlnetPreprocessNormalbaeResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -12641,6 +13021,7 @@ class ClarityResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12669,6 +13050,7 @@ class MediapipeFaceMeshResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -12722,6 +13104,7 @@ class Flux1DevSrpoResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12751,6 +13134,7 @@ class Yolov8nFaceResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -12788,6 +13172,7 @@ class AceStepV15TurboResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -12813,6 +13198,7 @@ class Llama318bPromptEnhancerResult(TypedDict, total=False):
     taskType: Literal['promptEnhance']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
 
 class Yolov8nHandParams(TypedDict, total=False):
@@ -12837,6 +13223,7 @@ class Yolov8nHandResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -12866,6 +13253,7 @@ class BirefnetV1BaseCodResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12894,6 +13282,7 @@ class MediapipeNoseMeshResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -12923,6 +13312,7 @@ class MediapipeNoseLipsMeshResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -12952,6 +13342,7 @@ class BirefnetDisResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -12989,6 +13380,7 @@ class AceStepV15XlTurboResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -13017,6 +13409,7 @@ class Yolov8sFaceResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13045,6 +13438,7 @@ class ControlnetPreprocessLineartAnimeResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -13071,6 +13465,7 @@ class RunwareZImageStyleLoraTrainingResult(TypedDict, total=False):
     taskType: Literal['training']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     air: str
     outputs: dict[str, object]
 
@@ -13094,6 +13489,7 @@ class RunwareQwenImageStyleLoraTrainingResult(TypedDict, total=False):
     taskType: Literal['training']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     air: str
     outputs: dict[str, object]
 
@@ -13133,6 +13529,7 @@ class TwinflowZImageTurboResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13164,6 +13561,7 @@ class SwinirResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13191,6 +13589,7 @@ class ControlnetPreprocessMlsdResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -13229,6 +13628,7 @@ class AceStepV15BaseResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -13265,6 +13665,7 @@ class ObjectEraserResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13292,6 +13693,7 @@ class RunwareFlux2Klein9bStyleLoraTrainingResult(TypedDict, total=False):
     taskType: Literal['training']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     air: str
     outputs: dict[str, object]
 
@@ -13317,6 +13719,7 @@ class ControlnetPreprocessCannyResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -13344,6 +13747,7 @@ class ControlnetPreprocessDepthResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -13372,6 +13776,7 @@ class BirefnetGeneralResolution512x512Fp16Result(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13400,6 +13805,7 @@ class BirefnetMattingResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13426,6 +13832,7 @@ class FfmpegResult(TypedDict, total=False):
     taskType: Literal['tools']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class RembgV14Params(TypedDict, total=False):
@@ -13451,6 +13858,7 @@ class RembgV14Result(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13482,6 +13890,7 @@ class CcsrResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13510,6 +13919,7 @@ class BirefnetGeneralResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13551,6 +13961,7 @@ class HidreamI1FastResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13580,6 +13991,7 @@ class Yolov8sPersonSegResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13609,6 +14021,7 @@ class MediapipeEyesMeshResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13638,6 +14051,7 @@ class MediapipeFaceMeshEyesOnlyResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13667,6 +14081,7 @@ class MediapipeFaceShortResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13695,6 +14110,7 @@ class ControlnetPreprocessScribbleResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -13721,6 +14137,7 @@ class RunwareFlux1DevStyleLoraTrainingResult(TypedDict, total=False):
     taskType: Literal['training']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     air: str
     outputs: dict[str, object]
 
@@ -13746,6 +14163,7 @@ class BirefnetPortraitResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13774,6 +14192,7 @@ class BirefnetHrsodDhuResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13802,6 +14221,7 @@ class MediapipeNoseEyesMeshResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13831,6 +14251,7 @@ class MediapipeEyesLipsMeshResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13855,6 +14276,7 @@ class VitAgeClassifierResult(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     structuredData: dict[str, object]
 
 class HidreamI1FullParams(TypedDict, total=False):
@@ -13892,6 +14314,7 @@ class HidreamI1FullResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -13921,6 +14344,7 @@ class MediapipeLipsMeshResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -13949,6 +14373,7 @@ class ControlnetPreprocessSoftedgeResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -13976,6 +14401,7 @@ class ControlnetPreprocessShuffleResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -14002,6 +14428,7 @@ class RunwareFlux2Klein4bStyleLoraTrainingResult(TypedDict, total=False):
     taskType: Literal['training']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     air: str
     outputs: dict[str, object]
 
@@ -14027,6 +14454,7 @@ class ControlnetPreprocessOpenposeResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -14068,6 +14496,7 @@ class HidreamI1DevResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -14096,6 +14525,7 @@ class ControlnetPreprocessSegResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -14126,6 +14556,7 @@ class RealEsrganResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -14154,6 +14585,7 @@ class Yolov8nPersonSegResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -14186,6 +14618,7 @@ class StableDiffusionLatentUpscalerResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -14225,6 +14658,7 @@ class AceStepV15XlBaseResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -14253,6 +14687,7 @@ class MediapipeFaceFullResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -14293,6 +14728,7 @@ class AceStepV15XlSftResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -14324,6 +14760,7 @@ class Hyper3dRodinGen2Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
     seed: NotRequired[int]
 
@@ -14357,6 +14794,7 @@ class VeedFabric10HostedResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -14386,6 +14824,7 @@ class PicsartImageVectorizerResult(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -14415,6 +14854,7 @@ class TencentHunyuan3d31ProResult(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class TencentHunyuan3d36Params(TypedDict, total=False):
@@ -14441,6 +14881,7 @@ class TencentHunyuan3d36Result(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class TencentHunyuan3d31RapidParams(TypedDict, total=False):
@@ -14467,6 +14908,7 @@ class TencentHunyuan3d31RapidResult(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class SdxlLightningArchParams(TypedDict, total=False):
@@ -15061,6 +15503,18 @@ class UpscaleParams(TypedDict, total=False):
     ttl: NotRequired[int]
     outputQuality: NotRequired[int]
 
+class WorldParams(TypedDict, total=False):
+    """Params for the `world` operation."""
+
+    taskType: Literal['worldInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    model: str
+    ttl: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
 class RemoveBackgroundImageParams(TypedDict, total=False):
     """Params for the `remove-background-image` operation."""
 
@@ -15458,7 +15912,7 @@ class GetResponseParams(TypedDict, total=False):
 class GetResponseResult(TypedDict, total=False):
     """Result for the `get-response` utility task."""
 
-    taskType: Literal['authentication', 'imageInference', 'videoInference', 'audioInference', 'textInference', '3dInference', 'modelSearch', 'modelUpload', 'accountManagement', 'imageUpload', 'mediaStorage', 'getResponse', 'caption', 'controlNetPreprocess', 'imageMasking', 'promptEnhance', 'removeBackground', 'upscale', 'vectorize', 'training', 'tools', 'ping']
+    taskType: Literal['authentication', 'imageInference', 'videoInference', 'audioInference', 'textInference', '3dInference', 'worldInference', 'modelSearch', 'modelUpload', 'accountManagement', 'imageUpload', 'mediaStorage', 'getResponse', 'caption', 'controlNetPreprocess', 'imageMasking', 'promptEnhance', 'removeBackground', 'upscale', 'vectorize', 'training', 'tools', 'ping']
     taskUUID: str
     status: Literal['processing', 'success', 'error']
     progress: NotRequired[int]
@@ -15658,6 +16112,7 @@ class ThreeDInferenceResult(TypedDict, total=False):
     taskType: Literal['3dInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
     seed: NotRequired[int]
 
@@ -15667,6 +16122,7 @@ class AudioInferenceResult(TypedDict, total=False):
     taskType: Literal['audioInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     audioUUID: str
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
@@ -15680,6 +16136,7 @@ class CaptionResult(TypedDict, total=False):
     taskType: Literal['caption']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     structuredData: NotRequired[dict[str, object]]
     text: NotRequired[str]
 
@@ -15689,6 +16146,7 @@ class ControlNetPreprocessResult(TypedDict, total=False):
     taskType: Literal['controlNetPreprocess']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     guideImageUUID: str
     guideImageURL: NotRequired[str]
     guideImageBase64Data: NotRequired[str]
@@ -15701,6 +16159,7 @@ class ImageInferenceResult(TypedDict, total=False):
     taskType: Literal['imageInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -15715,6 +16174,7 @@ class ImageMaskingResult(TypedDict, total=False):
     taskType: Literal['imageMasking']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     maskImageUUID: str
     maskImageURL: NotRequired[str]
     maskImageBase64Data: NotRequired[str]
@@ -15728,6 +16188,7 @@ class PromptEnhanceResult(TypedDict, total=False):
     taskType: Literal['promptEnhance']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
 
 class RemoveBackgroundResult(TypedDict, total=False):
@@ -15736,6 +16197,7 @@ class RemoveBackgroundResult(TypedDict, total=False):
     taskType: Literal['removeBackground']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: NotRequired[str]
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -15752,6 +16214,7 @@ class TextInferenceResult(TypedDict, total=False):
     taskType: Literal['textInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     text: str
     finishReason: Literal['stop', 'length', 'content_filter', 'unknown']
     usage: NotRequired[dict[str, object]]
@@ -15762,6 +16225,7 @@ class ToolsResult(TypedDict, total=False):
     taskType: Literal['tools']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     outputs: dict[str, object]
 
 class TrainingResult(TypedDict, total=False):
@@ -15770,6 +16234,7 @@ class TrainingResult(TypedDict, total=False):
     taskType: Literal['training']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     air: str
     outputs: dict[str, object]
 
@@ -15779,6 +16244,7 @@ class UpscaleResult(TypedDict, total=False):
     taskType: Literal['upscale']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: NotRequired[str]
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -15795,6 +16261,7 @@ class VectorizeResult(TypedDict, total=False):
     taskType: Literal['vectorize']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     imageUUID: str
     imageURL: NotRequired[str]
     imageBase64Data: NotRequired[str]
@@ -15806,6 +16273,7 @@ class VideoInferenceResult(TypedDict, total=False):
     taskType: Literal['videoInference']
     taskUUID: str
     cost: NotRequired[float]
+    listCost: NotRequired[float]
     videoUUID: str
     videoURL: NotRequired[str]
     videoBase64Data: NotRequired[str]
@@ -15817,7 +16285,7 @@ class VideoInferenceResult(TypedDict, total=False):
 class GetResponseResult2(TypedDict, total=False):
     """Canonical result shape for `getResponse` tasks."""
 
-    taskType: Literal['authentication', 'imageInference', 'videoInference', 'audioInference', 'textInference', '3dInference', 'modelSearch', 'modelUpload', 'accountManagement', 'imageUpload', 'mediaStorage', 'getResponse', 'caption', 'controlNetPreprocess', 'imageMasking', 'promptEnhance', 'removeBackground', 'upscale', 'vectorize', 'training', 'tools', 'ping']
+    taskType: Literal['authentication', 'imageInference', 'videoInference', 'audioInference', 'textInference', '3dInference', 'worldInference', 'modelSearch', 'modelUpload', 'accountManagement', 'imageUpload', 'mediaStorage', 'getResponse', 'caption', 'controlNetPreprocess', 'imageMasking', 'promptEnhance', 'removeBackground', 'upscale', 'vectorize', 'training', 'tools', 'ping']
     taskUUID: str
     status: Literal['processing', 'success', 'error']
     progress: NotRequired[int]
@@ -16380,12 +16848,18 @@ VideoInferenceModelParams = (
     | VeedFabric10HostedParams
 )
 
+# Every curated model's params for `worldInference`.
+WorldInferenceModelParams = (
+    AlibabaHappyoyster15AdventureParams
+)
+
 
 # ----------------------------------------------------------- registry data
 
 models: dict[str, ModelEntry] = {
     "alibaba:happyhorse@1.0": ModelEntry(task_type="videoInference", id="alibaba-happyhorse-1-0"),
     "alibaba:happyhorse@1.1": ModelEntry(task_type="videoInference", id="alibaba-happyhorse-1-1"),
+    "alibaba:happyoyster@1.5-adventure": ModelEntry(task_type="worldInference", id="alibaba-happyoyster-1-5-adventure"),
     "alibaba:happywan@0": ModelEntry(task_type="videoInference", id="alibaba-happywan"),
     "alibaba:happywan@prime": ModelEntry(task_type="videoInference", id="alibaba-happywan-prime"),
     "alibaba:qwen-audio@3.1-tts-plus": ModelEntry(task_type="audioInference", id="alibaba-qwen-audio-3-1-tts-plus"),
@@ -16839,5 +17313,6 @@ operation_task_types: dict[str, str] = {
     "upscale": "upscale",
     "upscale-image": "upscale",
     "upscale-video": "upscale",
-    "vectorize": "vectorize"
+    "vectorize": "vectorize",
+    "world": "worldInference"
 }
