@@ -41,6 +41,19 @@ def test_status_processing_is_not_terminal() -> None:
     assert _is_terminal({"taskUUID": "u1", "status": "processing"}) is False
 
 
+def test_processing_with_outputs_is_not_terminal() -> None:
+    # A live world session hands over its access data before the recording.
+    assert _is_terminal({
+        "taskUUID": "u1",
+        "status": "processing",
+        "outputs": {"session": {"token": "t", "ticket": "k"}},
+    }) is False
+
+
+def test_another_status_with_a_result_is_terminal() -> None:
+    assert _is_terminal({"taskUUID": "u1", "status": "ready", "air": "runware:1@1"}) is True
+
+
 # ------------------------------------------------- unit: non-URL result shapes
 
 def test_masking_result_is_terminal() -> None:

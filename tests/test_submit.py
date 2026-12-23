@@ -76,7 +76,54 @@ def _sent(session: MockSession) -> list[dict[str, Any]]:
     ]
 
 
+SESSION: dict[str, Any] = {
+    "taskType": "worldInference",
+    "model": "alibaba:happyoyster@1.5-adventure",
+    "inputs": {"worldId": "w"},
+    "duration": 60,
+}
+
+# A live session answers twice: the access data while it runs, then the recording.
+_ACCESS: dict[str, Any] = {
+    "taskType": "worldInference",
+    "status": "processing",
+    "outputs": {"session": {"token": "t", "ticket": "k"}},
+}
+_RECORDING: dict[str, Any] = {
+    "taskType": "worldInference",
+    "status": "success",
+    "videoUUID": "v1",
+    "videoURL": "https://vm/v1.mp4",
+}
+
+
 class TestOverRest:
+    @pytest.mark.asyncio
+    async def test_run_waits_for_the_recording_of_a_live_session(self) -> None:
+        session = MockSession()
+        _queue(session, _ack(), _poll(_ACCESS), _poll(_ACCESS), _poll(_RECORDING))
+        client = _rest(session)
+        try:
+            seen: list[dict[str, Any]] = []
+            results = await client.run(SESSION, RunOptions(on_result=seen.append))
+            assert results == [_RECORDING]
+            assert seen == [_RECORDING]
+        finally:
+            await client.close()
+
+    @pytest.mark.asyncio
+    async def test_reads_the_access_of_a_live_session_and_collects_its_recording(self) -> None:
+        session = MockSession()
+        _queue(session, _ack(), _poll(_ACCESS), _poll(_ACCESS), _poll(_RECORDING))
+        client = _rest(session)
+        try:
+            task = await client.submit(SESSION)
+            rows = await client.get_response({"taskUUID": task.task_uuid})
+            assert rows[0].get("outputs") == _ACCESS["outputs"]
+            assert await client.result(task) == [_RECORDING]
+        finally:
+            await client.close()
+
     @pytest.mark.asyncio
     async def test_returns_once_accepted_and_result_waits_for_every_result(self) -> None:
         session = MockSession()
@@ -512,6 +559,33 @@ class TestOverWebSocket:
                 "numberResults": 2, "deliveryMethod": "sync",
             }), 5)
             assert [item["text"] for item in results] == ["a", "b"]
+        finally:
+            await client.close()
+
+    @pytest.mark.asyncio
+    async def test_live_session_ends_with_its_recording(self) -> None:
+        server = FakeServer()
+        polls: dict[str, int] = {}
+
+        def handle(task: dict[str, Any], conn: FakeConnection) -> None:
+            uuid = task["taskUUID"]
+            if task["taskType"] != "getResponse":
+                conn.deliver({"data": [{"taskType": task["taskType"], "taskUUID": uuid}]})
+                return
+            polls[uuid] = polls.get(uuid, 0) + 1
+            conn.deliver({"data": [{**(_ACCESS if polls[uuid] < 3 else _RECORDING), "taskUUID": uuid}]})
+
+        server.handler = handle
+        client = _ws(server)
+        try:
+            ran = await asyncio.wait_for(client.run(SESSION), 10)
+            assert [row.get("videoURL") for row in ran] == [_RECORDING["videoURL"]]
+
+            task = await client.submit(SESSION)
+            rows = await client.get_response({"taskUUID": task.task_uuid})
+            assert rows[0].get("outputs") == _ACCESS["outputs"]
+            collected = await asyncio.wait_for(client.result(task), 10)
+            assert [row.get("videoURL") for row in collected] == [_RECORDING["videoURL"]]
         finally:
             await client.close()
 
