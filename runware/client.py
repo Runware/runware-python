@@ -1740,6 +1740,9 @@ def _is_terminal(item: LoosePayload) -> bool:
     # processing, success, and error.
     if item.get("status") == "success":
         return True
+    # A live session lists its access data in `outputs` while it still runs.
+    if item.get("status") == "processing":
+        return False
     for key in item:
         if (
             (key in _RESULT_KEYS or key.endswith(_RESULT_SUFFIXES))
