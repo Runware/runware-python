@@ -39,6 +39,8 @@ from runware.types.task_map import (
     VectorizeResult,
     VideoInferenceModelParams,
     VideoInferenceResult,
+    WorldInferenceModelParams,
+    WorldInferenceResult,
 )
 
 
@@ -49,6 +51,7 @@ async def every_curated_model_reaches_its_task_types_overload(
     audio_inference: AudioInferenceModelParams,
     text_inference: TextInferenceModelParams,
     three_d_inference: ThreeDInferenceModelParams,
+    world_inference: WorldInferenceModelParams,
     caption: CaptionModelParams,
     upscale: UpscaleModelParams,
     remove_background: RemoveBackgroundModelParams,
@@ -64,6 +67,7 @@ async def every_curated_model_reaches_its_task_types_overload(
     _ = assert_type(await client.run(audio_inference), list[AudioInferenceResult])
     _ = assert_type(await client.run(text_inference), list[TextInferenceResult])
     _ = assert_type(await client.run(three_d_inference), list[ThreeDInferenceResult])
+    _ = assert_type(await client.run(world_inference), list[WorldInferenceResult])
     _ = assert_type(await client.run(caption), list[CaptionResult])
     _ = assert_type(await client.run(upscale), list[UpscaleResult])
     _ = assert_type(await client.run(remove_background), list[RemoveBackgroundResult])

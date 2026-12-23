@@ -4,7 +4,8 @@
 
 ### Added
 
-- Parameter and result types for HappyOyster 1.5 Adventure (`alibaba:happyoyster@1.5-adventure`), the first model of the `worldInference` task. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+- Parameter and result types for HappyOyster 1.5 Adventure (`alibaba:happyoyster@1.5-adventure`). The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+- `WorldInferenceParams` and `WorldInferenceResult`, the types of the new `worldInference` task.
 - `listCost` on every result that has `cost`, and `list_cost` on text streams. It is the price before your organization's discount, and the API returns it when a discount applies.
 
 ### Fixed

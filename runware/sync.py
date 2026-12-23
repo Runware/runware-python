@@ -111,6 +111,9 @@ from .types.task_map import (
     VideoInferenceModelParams,
     VideoInferenceParams,
     VideoInferenceResult,
+    WorldInferenceModelParams,
+    WorldInferenceParams,
+    WorldInferenceResult,
 )
 
 _T = TypeVar("_T")
@@ -431,7 +434,7 @@ class SyncRunware:
         options: RunOptions | None = None,
     ) -> list[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
 
-    # Modalities (5)
+    # Modalities (6)
     @overload
     def run(
         self,
@@ -462,6 +465,10 @@ class SyncRunware:
         params: ThreeDInferenceParams | RoutedThreeDInferenceParams | ThreeDInferenceModelParams,
         options: RunOptions | None = None,
     ) -> list[ThreeDInferenceResult]: ...
+    @overload
+    def run(
+        self, params: WorldInferenceParams | WorldInferenceModelParams, options: RunOptions | None = None,
+    ) -> list[WorldInferenceResult]: ...
 
     # Operations — slug variants collapse to one canonical Result per taskType.
     @overload
@@ -549,7 +556,7 @@ class SyncRunware:
         options: RunOptions | None = None,
     ) -> SubmittedTask[dict[str, Any]]: ...  # pyright: ignore[reportExplicitAny]
 
-    # Modalities (5)
+    # Modalities (6)
     @overload
     def submit(
         self,
@@ -580,6 +587,10 @@ class SyncRunware:
         params: ThreeDInferenceParams | RoutedThreeDInferenceParams | ThreeDInferenceModelParams,
         options: RunOptions | None = None,
     ) -> SubmittedTask[ThreeDInferenceResult]: ...
+    @overload
+    def submit(
+        self, params: WorldInferenceParams | WorldInferenceModelParams, options: RunOptions | None = None,
+    ) -> SubmittedTask[WorldInferenceResult]: ...
 
     # Operations — slug variants collapse to one canonical Result per taskType.
     @overload
