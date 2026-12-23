@@ -64,6 +64,7 @@ class TestModalityTaskTypes:
             "audio": "audioInference",
             "text": "textInference",
             "3d": "3dInference",
+            "world": "worldInference",
         }
 
 
@@ -122,12 +123,14 @@ class TestTopLevelReExports:
             "AudioInferenceParams",
             "TextInferenceParams",
             "ThreeDInferenceParams",
+            "WorldInferenceParams",
             # Canonical per-taskType Results (one per modality)
             "ImageInferenceResult",
             "VideoInferenceResult",
             "AudioInferenceResult",
             "TextInferenceResult",
             "ThreeDInferenceResult",
+            "WorldInferenceResult",
         ):
             assert hasattr(runware, name), f"runware.{name} missing"
 
@@ -210,3 +213,11 @@ class TestSampleParamsTypedDict:
 
         candidates = [name for name in dir(task_map) if name.endswith("Result")]
         assert len(candidates) > 0
+
+    def test_every_curated_models_task_type_has_a_result_type(self) -> None:
+        from runware.types import task_map
+
+        for task_type in {entry.task_type for entry in models.values()}:
+            name = task_type.replace("3d", "ThreeD")
+            name = name[0].upper() + name[1:] + "Result"
+            assert hasattr(task_map, name), f"no {name}"

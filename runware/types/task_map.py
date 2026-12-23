@@ -15490,6 +15490,18 @@ class ImageInferenceParams(TypedDict, total=False):
     safety: NotRequired[dict[str, object]]
     advancedFeatures: NotRequired[dict[str, object]]
 
+class WorldInferenceParams(TypedDict, total=False):
+    """Loose params for the `worldInference` modality (slug: world)."""
+
+    taskType: Literal['worldInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    model: str
+    ttl: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
 class UpscaleParams(TypedDict, total=False):
     """Params for the `upscale` operation."""
 
@@ -15502,18 +15514,6 @@ class UpscaleParams(TypedDict, total=False):
     uploadEndpoint: NotRequired[str]
     ttl: NotRequired[int]
     outputQuality: NotRequired[int]
-
-class WorldParams(TypedDict, total=False):
-    """Params for the `world` operation."""
-
-    taskType: Literal['worldInference']
-    taskUUID: NotRequired[str]
-    webhookURL: NotRequired[str]
-    includeCost: NotRequired[bool]
-    model: str
-    ttl: NotRequired[int]
-    deliveryMethod: NotRequired[str]
-    safety: NotRequired[dict[str, object]]
 
 class RemoveBackgroundImageParams(TypedDict, total=False):
     """Params for the `remove-background-image` operation."""
@@ -16281,6 +16281,18 @@ class VideoInferenceResult(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
     usage: NotRequired[dict[str, object]]
+
+class WorldInferenceResult(TypedDict, total=False):
+    """Canonical result shape for `worldInference` tasks."""
+
+    taskType: Literal['worldInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    videoUUID: NotRequired[str]
+    videoURL: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+    outputs: NotRequired[dict[str, object]]
 
 class GetResponseResult2(TypedDict, total=False):
     """Canonical result shape for `getResponse` tasks."""
@@ -17294,7 +17306,8 @@ modality_task_types: dict[str, str] = {
     "audio": "audioInference",
     "image": "imageInference",
     "text": "textInference",
-    "video": "videoInference"
+    "video": "videoInference",
+    "world": "worldInference"
 }
 
 operation_task_types: dict[str, str] = {
@@ -17313,6 +17326,5 @@ operation_task_types: dict[str, str] = {
     "upscale": "upscale",
     "upscale-image": "upscale",
     "upscale-video": "upscale",
-    "vectorize": "vectorize",
-    "world": "worldInference"
+    "vectorize": "vectorize"
 }

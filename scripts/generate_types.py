@@ -323,6 +323,14 @@ def build(schema_map: dict[str, Any]) -> str:
     architectures: dict[str, Any] = schema_map.get("architectures") or {}
     modalities: dict[str, Any] = schema_map.get("modalities") or {}
     operations: dict[str, Any] = schema_map.get("operations") or {}
+    # The bundle lists a modality it does not know yet, such as `world`, under
+    # `operations`. Its taskType tells it apart.
+    unlisted = {
+        key: schema for key, schema in operations.items()
+        if isinstance(schema, dict) and (_extract_task_type(schema) or "").endswith("Inference")
+    }
+    modalities = {**modalities, **unlisted}
+    operations = {key: schema for key, schema in operations.items() if key not in unlisted}
     auto: dict[str, Any] = schema_map.get("auto") or {}
     utilities: list[dict[str, Any]] = schema_map.get("utilities") or []
     response_types: dict[str, Any] | None = schema_map.get("responseTypes")
@@ -475,8 +483,9 @@ def build(schema_map: dict[str, Any]) -> str:
     # A model's own response drops fields its shared type declares when the
     # model never returns them (seed on a model that takes none), so an
     # inference task's result comes from the shared types its models reference,
-    # all of them merged. A bundle without responseTypes only has each model's
-    # own response, and the first one stands for the task.
+    # all of them merged. When none references one, because the bundle has no
+    # responseTypes or because its models declare their own response, the first
+    # model's response stands for the task.
     inference_skip = {"authentication", "getResponse", "ping"}
     result_shapes: dict[str, list[dict[str, Any]]] = {}
     if response_types is not None:
@@ -490,15 +499,14 @@ def build(schema_map: dict[str, Any]) -> str:
             slugs_by_task.setdefault(task_type, set()).add(slug)
         for task_type, slugs in slugs_by_task.items():
             result_shapes[task_type] = [response_types[slug] for slug in sorted(slugs)]
-    else:
-        for entry in inference:
-            response_schema = entry.get("responseSchema")
-            if not isinstance(response_schema, dict):
-                continue
-            task_type = _extract_task_type(response_schema)
-            if task_type is None or task_type in result_shapes or task_type in inference_skip:
-                continue
-            result_shapes[task_type] = [response_schema]
+    for entry in inference:
+        response_schema = entry.get("responseSchema")
+        if not isinstance(response_schema, dict):
+            continue
+        task_type = _extract_task_type(response_schema)
+        if task_type is None or task_type in result_shapes or task_type in inference_skip:
+            continue
+        result_shapes[task_type] = [response_schema]
 
     seen_task_type_results: set[str] = set()
     for task_type, shapes in sorted(result_shapes.items()):
