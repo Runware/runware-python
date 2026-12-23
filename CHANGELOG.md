@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.6.0
+
+### Added
+
+- Parameter and result types for HappyOyster 1.5 Adventure (`alibaba:happyoyster@1.5-adventure`), the first model of the `worldInference` task. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+- `listCost` on every result that has `cost`, and `list_cost` on text streams. It is the price before your organization's discount, and the API returns it when a discount applies.
+
+### Fixed
+
+- `run()` and `result()` wait for the recording of a live world session. They returned while the session was still running, with only its access data. To get that data, send the session with `submit()` and read `outputs.session` with `get_response()`. See [Submit now, collect later](https://github.com/Runware/runware-python#submit-now-collect-later).
+- An error for a request that was canceled or timed out no longer fails the other requests on the same WebSocket connection.
+
 ## 2.5.0
 
 ### Added
