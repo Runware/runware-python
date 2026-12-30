@@ -1,5 +1,5 @@
 """
-AUTO-GENERATED from runware schemas v20261223155217 — do not edit manually.
+AUTO-GENERATED from runware schemas v20261230160324 — do not edit manually.
 
 Re-run `uv run python scripts/generate_types.py` after bumping
 `runware/_schemas_version.py` to refresh.
@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, NotRequired, TypedDict
 
-SCHEMAS_VERSION = "20261223155217"
+SCHEMAS_VERSION = "20261230160324"
 
 TaskType = Literal["3dInference", "audioInference", "caption", "controlNetPreprocess", "imageInference", "imageMasking", "promptEnhance", "removeBackground", "textInference", "tools", "training", "upscale", "vectorize", "videoInference", "worldInference"]
 
@@ -481,6 +481,46 @@ class ViduQ1ClassicResult(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
 
+class ViduQ4PreviewParams(TypedDict, total=False):
+    """Inference params for curated model `vidu:q4@preview` (slug: vidu-q4-preview)."""
+
+    model: Literal['vidu:q4@preview']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    width: NotRequired[int]
+    height: NotRequired[int]
+    resolution: NotRequired[Literal['540p', '720p', '1080p', '2K', '4K']]
+    duration: NotRequired[int]
+    seed: NotRequired[int]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['videoInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class ViduQ4PreviewResult(TypedDict, total=False):
+    """Inference result for curated model `vidu:q4@preview` (slug: vidu-q4-preview)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    seed: NotRequired[int]
+    NSFWContent: NotRequired[bool]
+
 class ViduQ1Params(TypedDict, total=False):
     """Inference params for curated model `vidu:1@1` (slug: vidu-q1)."""
 
@@ -643,6 +683,7 @@ class AlibabaQwen3Tts17bCustomvoiceParams(TypedDict, total=False):
     """Inference params for curated model `alibaba:qwen@3-tts-1.7b-customvoice` (slug: alibaba-qwen3-tts-1-7b-customvoice)."""
 
     model: Literal['alibaba:qwen@3-tts-1.7b-customvoice']
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
     positivePrompt: NotRequired[str]
     speech: dict[str, object]
     settings: NotRequired[dict[str, object]]
@@ -655,7 +696,6 @@ class AlibabaQwen3Tts17bCustomvoiceParams(TypedDict, total=False):
     uploadEndpoint: NotRequired[str]
     ttl: NotRequired[int]
     outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
-    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
     deliveryMethod: NotRequired[str]
     audioSettings: NotRequired[dict[str, object]]
 
@@ -836,7 +876,7 @@ class AlibabaHappyoyster15AdventureParams(TypedDict, total=False):
     inputs: dict[str, object]
     positivePrompt: NotRequired[str]
     resolution: NotRequired[Literal['480p', '720p']]
-    duration: NotRequired[Literal[60, 90, 120]]
+    duration: NotRequired[int]
     settings: NotRequired[dict[str, object]]
     taskType: Literal['worldInference']
     taskUUID: NotRequired[str]
@@ -845,6 +885,7 @@ class AlibabaHappyoyster15AdventureParams(TypedDict, total=False):
     ttl: NotRequired[int]
     deliveryMethod: NotRequired[str]
     safety: NotRequired[dict[str, object]]
+    contentMarking: NotRequired[str]
 
 class AlibabaHappyoyster15AdventureResult(TypedDict, total=False):
     """Inference result for curated model `alibaba:happyoyster@1.5-adventure` (slug: alibaba-happyoyster-1-5-adventure)."""
@@ -1029,6 +1070,45 @@ class AlibabaQwenImageEditPlusResult(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
 
+class AlibabaQwenImage35Params(TypedDict, total=False):
+    """Inference params for curated model `alibaba:qwen-image@3.5` (slug: alibaba-qwen-image-3-5)."""
+
+    model: Literal['alibaba:qwen-image@3.5']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    width: NotRequired[int]
+    height: NotRequired[int]
+    seed: NotRequired[int]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['imageInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+    advancedFeatures: NotRequired[dict[str, object]]
+
+class AlibabaQwenImage35Result(TypedDict, total=False):
+    """Inference result for curated model `alibaba:qwen-image@3.5` (slug: alibaba-qwen-image-3-5)."""
+
+    taskType: Literal['imageInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    imageUUID: str
+    imageURL: NotRequired[str]
+    imageBase64Data: NotRequired[str]
+    imageDataURI: NotRequired[str]
+    seed: NotRequired[int]
+    NSFWContent: NotRequired[bool]
+
 class AlibabaWan25PreviewImageParams(TypedDict, total=False):
     """Inference params for curated model `runware:201@10` (slug: alibaba-wan2-5-preview-image)."""
 
@@ -1150,6 +1230,7 @@ class AlibabaQwen3Tts17bVoicedesignParams(TypedDict, total=False):
     """Inference params for curated model `alibaba:qwen@3-tts-1.7b-voicedesign` (slug: alibaba-qwen3-tts-1-7b-voicedesign)."""
 
     model: Literal['alibaba:qwen@3-tts-1.7b-voicedesign']
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
     positivePrompt: str
     speech: dict[str, object]
     settings: NotRequired[dict[str, object]]
@@ -1162,7 +1243,6 @@ class AlibabaQwen3Tts17bVoicedesignParams(TypedDict, total=False):
     uploadEndpoint: NotRequired[str]
     ttl: NotRequired[int]
     outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
-    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
     deliveryMethod: NotRequired[str]
     audioSettings: NotRequired[dict[str, object]]
 
@@ -1306,6 +1386,38 @@ class AlibabaWan30Result(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
 
+class AlibabaQwenAudio31TtsFlashParams(TypedDict, total=False):
+    """Inference params for curated model `alibaba:qwen-audio@3.1-tts-flash` (slug: alibaba-qwen-audio-3-1-tts-flash)."""
+
+    model: Literal['alibaba:qwen-audio@3.1-tts-flash']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    speech: dict[str, object]
+    taskType: Literal['audioInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
+    deliveryMethod: NotRequired[str]
+    audioSettings: NotRequired[dict[str, object]]
+
+class AlibabaQwenAudio31TtsFlashResult(TypedDict, total=False):
+    """Inference result for curated model `alibaba:qwen-audio@3.1-tts-flash` (slug: alibaba-qwen-audio-3-1-tts-flash)."""
+
+    taskType: Literal['audioInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    audioUUID: str
+    audioURL: NotRequired[str]
+    audioBase64Data: NotRequired[str]
+    audioDataURI: NotRequired[str]
+
 class AlibabaZImageParams(TypedDict, total=False):
     """Inference params for curated model `runware:z-image@0` (slug: alibaba-z-image)."""
 
@@ -1434,6 +1546,39 @@ class AlibabaQwenAudio31TtsPlusResult(TypedDict, total=False):
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
     audioDataURI: NotRequired[str]
+
+class AlibabaQwenAudio31TtsNextParams(TypedDict, total=False):
+    """Inference params for curated model `alibaba:qwen-audio@3.1-tts-next` (slug: alibaba-qwen-audio-3-1-tts-next)."""
+
+    model: Literal['alibaba:qwen-audio@3.1-tts-next']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    speech: NotRequired[dict[str, object]]
+    taskType: Literal['audioInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
+    deliveryMethod: NotRequired[str]
+    audioSettings: NotRequired[dict[str, object]]
+
+class AlibabaQwenAudio31TtsNextResult(TypedDict, total=False):
+    """Inference result for curated model `alibaba:qwen-audio@3.1-tts-next` (slug: alibaba-qwen-audio-3-1-tts-next)."""
+
+    taskType: Literal['audioInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    audioUUID: str
+    audioURL: NotRequired[str]
+    audioBase64Data: NotRequired[str]
+    audioDataURI: NotRequired[str]
+    outputs: NotRequired[dict[str, object]]
 
 class AlibabaHappywanParams(TypedDict, total=False):
     """Inference params for curated model `alibaba:happywan@0` (slug: alibaba-happywan)."""
@@ -1682,6 +1827,7 @@ class AlibabaQwen3Tts17bBaseParams(TypedDict, total=False):
     """Inference params for curated model `alibaba:qwen@3-tts-1.7b-base` (slug: alibaba-qwen3-tts-1-7b-base)."""
 
     model: Literal['alibaba:qwen@3-tts-1.7b-base']
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
     inputs: dict[str, object]
     speech: dict[str, object]
     settings: NotRequired[dict[str, object]]
@@ -1694,7 +1840,6 @@ class AlibabaQwen3Tts17bBaseParams(TypedDict, total=False):
     uploadEndpoint: NotRequired[str]
     ttl: NotRequired[int]
     outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
-    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
     deliveryMethod: NotRequired[str]
     audioSettings: NotRequired[dict[str, object]]
 
@@ -1829,6 +1974,28 @@ class AlibabaQwenImage20Result(TypedDict, total=False):
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
     NSFWContent: NotRequired[bool]
+
+class AlibabaQwenAudio31AsrFlashFiletransParams(TypedDict, total=False):
+    """Inference params for curated model `alibaba:qwen-audio@3.1-asr-flash-filetrans` (slug: alibaba-qwen-audio-3-1-asr-flash-filetrans)."""
+
+    model: Literal['alibaba:qwen-audio@3.1-asr-flash-filetrans']
+    inputs: dict[str, object]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['caption']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    deliveryMethod: NotRequired[str]
+
+class AlibabaQwenAudio31AsrFlashFiletransResult(TypedDict, total=False):
+    """Inference result for curated model `alibaba:qwen-audio@3.1-asr-flash-filetrans` (slug: alibaba-qwen-audio-3-1-asr-flash-filetrans)."""
+
+    taskType: Literal['caption']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    text: str
+    structuredData: NotRequired[dict[str, object]]
 
 class AlibabaZImageTurboParams(TypedDict, total=False):
     """Inference params for curated model `runware:z-image@turbo` (slug: alibaba-z-image-turbo)."""
@@ -2012,6 +2179,38 @@ class FishAudioS3ProResult(TypedDict, total=False):
     audioBase64Data: NotRequired[str]
     audioDataURI: NotRequired[str]
 
+class FishAudioDrama3Params(TypedDict, total=False):
+    """Inference params for curated model `fishaudio:drama@3` (slug: fish-audio-drama-3)."""
+
+    model: Literal['fishaudio:drama@3']
+    inputs: NotRequired[dict[str, object]]
+    speech: dict[str, object]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['audioInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
+    deliveryMethod: NotRequired[str]
+    audioSettings: NotRequired[dict[str, object]]
+
+class FishAudioDrama3Result(TypedDict, total=False):
+    """Inference result for curated model `fishaudio:drama@3` (slug: fish-audio-drama-3)."""
+
+    taskType: Literal['audioInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    audioUUID: str
+    audioURL: NotRequired[str]
+    audioBase64Data: NotRequired[str]
+    audioDataURI: NotRequired[str]
+
 class MicrosoftTrellis2Params(TypedDict, total=False):
     """Inference params for curated model `microsoft:trellis-2@4b` (slug: microsoft-trellis-2)."""
 
@@ -2061,6 +2260,66 @@ class MicrosoftMaiTranscribe25Result(TypedDict, total=False):
     listCost: NotRequired[float]
     text: str
     structuredData: NotRequired[dict[str, object]]
+
+class MicrosoftMaiVoice21FlashParams(TypedDict, total=False):
+    """Inference params for curated model `microsoft:mai-voice@2.1-flash` (slug: microsoft-mai-voice-2-1-flash)."""
+
+    model: Literal['microsoft:mai-voice@2.1-flash']
+    speech: dict[str, object]
+    taskType: Literal['audioInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
+    deliveryMethod: NotRequired[str]
+    audioSettings: NotRequired[dict[str, object]]
+
+class MicrosoftMaiVoice21FlashResult(TypedDict, total=False):
+    """Inference result for curated model `microsoft:mai-voice@2.1-flash` (slug: microsoft-mai-voice-2-1-flash)."""
+
+    taskType: Literal['audioInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    audioUUID: str
+    audioURL: NotRequired[str]
+    audioBase64Data: NotRequired[str]
+    audioDataURI: NotRequired[str]
+
+class MicrosoftMaiVoice21Params(TypedDict, total=False):
+    """Inference params for curated model `microsoft:mai-voice@2.1` (slug: microsoft-mai-voice-2-1)."""
+
+    model: Literal['microsoft:mai-voice@2.1']
+    speech: dict[str, object]
+    taskType: Literal['audioInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
+    deliveryMethod: NotRequired[str]
+    audioSettings: NotRequired[dict[str, object]]
+
+class MicrosoftMaiVoice21Result(TypedDict, total=False):
+    """Inference result for curated model `microsoft:mai-voice@2.1` (slug: microsoft-mai-voice-2-1)."""
+
+    taskType: Literal['audioInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    audioUUID: str
+    audioURL: NotRequired[str]
+    audioBase64Data: NotRequired[str]
+    audioDataURI: NotRequired[str]
 
 class ExactlyPhotoBrightPulseParams(TypedDict, total=False):
     """Inference params for curated model `exactly:photo@bright-pulse` (slug: exactly-photo-bright-pulse)."""
@@ -4654,6 +4913,39 @@ class TopazlabsChronosFast3Result(TypedDict, total=False):
     videoDataURI: NotRequired[str]
     NSFWContent: NotRequired[bool]
 
+class TopazlabsHyperionBitDepth3Params(TypedDict, total=False):
+    """Inference params for curated model `topazlabs:hyperion-bit-depth@3` (slug: topazlabs-hyperion-bit-depth-3)."""
+
+    model: Literal['topazlabs:hyperion-bit-depth@3']
+    inputs: dict[str, object]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['videoInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class TopazlabsHyperionBitDepth3Result(TypedDict, total=False):
+    """Inference result for curated model `topazlabs:hyperion-bit-depth@3` (slug: topazlabs-hyperion-bit-depth-3)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
+
 class TopazlabsProteus4Params(TypedDict, total=False):
     """Inference params for curated model `topazlabs:proteus@4` (slug: topazlabs-proteus-4)."""
 
@@ -4851,6 +5143,39 @@ class TopazlabsWonder35Result(TypedDict, total=False):
     imageBase64Data: NotRequired[str]
     imageDataURI: NotRequired[str]
     inputImageUUID: NotRequired[str]
+
+class TopazlabsHyperionHdr3Params(TypedDict, total=False):
+    """Inference params for curated model `topazlabs:hyperion-hdr@3` (slug: topazlabs-hyperion-hdr-3)."""
+
+    model: Literal['topazlabs:hyperion-hdr@3']
+    inputs: dict[str, object]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['videoInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    outputFormat: NotRequired[Literal['MP4', 'WEBM', 'MOV']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+
+class TopazlabsHyperionHdr3Result(TypedDict, total=False):
+    """Inference result for curated model `topazlabs:hyperion-hdr@3` (slug: topazlabs-hyperion-hdr-3)."""
+
+    taskType: Literal['videoInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    videoUUID: str
+    videoURL: NotRequired[str]
+    videoBase64Data: NotRequired[str]
+    videoDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
 
 class TopazlabsFaceRecovery3Params(TypedDict, total=False):
     """Inference params for curated model `topazlabs:face-recovery@3` (slug: topazlabs-face-recovery-3)."""
@@ -6248,6 +6573,36 @@ class MireloSfx15Result(TypedDict, total=False):
     audioURL: NotRequired[str]
     audioBase64Data: NotRequired[str]
     audioDataURI: NotRequired[str]
+    seed: NotRequired[int]
+
+class TripoP2Params(TypedDict, total=False):
+    """Inference params for curated model `tripo:p2@0` (slug: tripo-p2)."""
+
+    model: Literal['tripo:p2@0']
+    outputFormat: NotRequired[Literal['GLB', 'FBX']]
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    negativePrompt: NotRequired[str]
+    seed: NotRequired[int]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['3dInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    deliveryMethod: NotRequired[str]
+
+class TripoP2Result(TypedDict, total=False):
+    """Inference result for curated model `tripo:p2@0` (slug: tripo-p2)."""
+
+    taskType: Literal['3dInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    outputs: dict[str, object]
     seed: NotRequired[int]
 
 class TripoV31Params(TypedDict, total=False):
@@ -8853,6 +9208,39 @@ class GoogleGeminiOmniFlash12Result(TypedDict, total=False):
     usage: NotRequired[dict[str, object]]
     outputs: NotRequired[dict[str, object]]
 
+class GoogleGemini38FlashLiteTtsParams(TypedDict, total=False):
+    """Inference params for curated model `google:gemini@3.8-flash-lite-tts` (slug: google-gemini-3-8-flash-lite-tts)."""
+
+    model: Literal['google:gemini@3.8-flash-lite-tts']
+    includeUsage: NotRequired[bool]
+    speech: dict[str, object]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['audioInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
+    deliveryMethod: NotRequired[str]
+    audioSettings: NotRequired[dict[str, object]]
+
+class GoogleGemini38FlashLiteTtsResult(TypedDict, total=False):
+    """Inference result for curated model `google:gemini@3.8-flash-lite-tts` (slug: google-gemini-3-8-flash-lite-tts)."""
+
+    taskType: Literal['audioInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    audioUUID: str
+    audioURL: NotRequired[str]
+    audioBase64Data: NotRequired[str]
+    audioDataURI: NotRequired[str]
+    usage: NotRequired[dict[str, object]]
+
 class GoogleGeminiNanoBanana3Params(TypedDict, total=False):
     """Inference params for curated model `google:gemini-nano-banana@3` (slug: google-gemini-nano-banana-3)."""
 
@@ -8971,6 +9359,40 @@ class GoogleVeo31FastResult(TypedDict, total=False):
     videoDataURI: NotRequired[str]
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
+
+class GoogleLyria4Params(TypedDict, total=False):
+    """Inference params for curated model `google:lyria@4` (slug: google-lyria-4)."""
+
+    model: Literal['google:lyria@4']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    seed: NotRequired[int]
+    taskType: Literal['audioInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['MP3', 'WAV', 'FLAC', 'OGG']]
+    deliveryMethod: NotRequired[str]
+    audioSettings: NotRequired[dict[str, object]]
+
+class GoogleLyria4Result(TypedDict, total=False):
+    """Inference result for curated model `google:lyria@4` (slug: google-lyria-4)."""
+
+    taskType: Literal['audioInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    audioUUID: str
+    audioURL: NotRequired[str]
+    audioBase64Data: NotRequired[str]
+    audioDataURI: NotRequired[str]
+    seed: NotRequired[int]
+    outputs: NotRequired[dict[str, object]]
 
 class GoogleGemini31FlashLiteParams(TypedDict, total=False):
     """Inference params for curated model `google:gemini@3.1-flash-lite` (slug: google-gemini-3-1-flash-lite)."""
@@ -9177,6 +9599,28 @@ class GoogleNanoBanana21Result(TypedDict, total=False):
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
     usage: NotRequired[dict[str, object]]
+
+class GoogleGeminiTranscribe1Params(TypedDict, total=False):
+    """Inference params for curated model `google:gemini-transcribe@1` (slug: google-gemini-transcribe-1)."""
+
+    model: Literal['google:gemini-transcribe@1']
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['caption']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    deliveryMethod: NotRequired[str]
+    inputs: dict[str, object]
+
+class GoogleGeminiTranscribe1Result(TypedDict, total=False):
+    """Inference result for curated model `google:gemini-transcribe@1` (slug: google-gemini-transcribe-1)."""
+
+    taskType: Literal['caption']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    text: str
+    structuredData: NotRequired[dict[str, object]]
 
 class AnthropicClaudeHaiku45Params(TypedDict, total=False):
     """Inference params for curated model `anthropic:claude@haiku-4.5` (slug: anthropic-claude-haiku-4-5)."""
@@ -11771,6 +12215,36 @@ class BriaFibo20Result(TypedDict, total=False):
     imageDataURI: NotRequired[str]
     seed: NotRequired[int]
     NSFWContent: NotRequired[bool]
+
+class BriaRmbg30Params(TypedDict, total=False):
+    """Inference params for curated model `bria:rmbg@3.0` (slug: bria-rmbg-3-0)."""
+
+    model: Literal['bria:rmbg@3.0']
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['removeBackground']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputQuality: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
+    deliveryMethod: NotRequired[str]
+    inputs: dict[str, object]
+
+class BriaRmbg30Result(TypedDict, total=False):
+    """Inference result for curated model `bria:rmbg@3.0` (slug: bria-rmbg-3-0)."""
+
+    taskType: Literal['removeBackground']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    imageUUID: str
+    imageURL: NotRequired[str]
+    imageBase64Data: NotRequired[str]
+    imageDataURI: NotRequired[str]
+    inputImageUUID: NotRequired[str]
 
 class KlingaiVideo30Omni4kParams(TypedDict, total=False):
     """Inference params for curated model `klingai:kling-video@o3-4k` (slug: klingai-video-3-0-omni-4k)."""
@@ -14735,6 +15209,62 @@ class AceStepV15XlSftResult(TypedDict, total=False):
     audioDataURI: NotRequired[str]
     seed: NotRequired[int]
 
+class Hyper3dSmartLowPolyParams(TypedDict, total=False):
+    """Inference params for curated model `hyper3d:smart-low-poly@0` (slug: hyper3d-smart-low-poly)."""
+
+    model: Literal['hyper3d:smart-low-poly@0']
+    outputFormat: NotRequired[Literal['GLB', 'FBX', 'OBJ', 'USDZ', 'STL']]
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['3dInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    deliveryMethod: NotRequired[str]
+
+class Hyper3dSmartLowPolyResult(TypedDict, total=False):
+    """Inference result for curated model `hyper3d:smart-low-poly@0` (slug: hyper3d-smart-low-poly)."""
+
+    taskType: Literal['3dInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    outputs: dict[str, object]
+
+class Hyper3dRodinGen25Params(TypedDict, total=False):
+    """Inference params for curated model `hyper3d:rodin@gen-2.5` (slug: hyper3d-rodin-gen-2-5)."""
+
+    model: Literal['hyper3d:rodin@gen-2.5']
+    outputFormat: NotRequired[Literal['GLB', 'FBX', 'OBJ', 'USDZ', 'STL']]
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: NotRequired[str]
+    seed: NotRequired[int]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['3dInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL']]
+    deliveryMethod: NotRequired[str]
+
+class Hyper3dRodinGen25Result(TypedDict, total=False):
+    """Inference result for curated model `hyper3d:rodin@gen-2.5` (slug: hyper3d-rodin-gen-2-5)."""
+
+    taskType: Literal['3dInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    outputs: dict[str, object]
+    seed: NotRequired[int]
+
 class Hyper3dRodinGen2Params(TypedDict, total=False):
     """Inference params for curated model `hyper3d:rodin@gen-2` (slug: hyper3d-rodin-gen-2)."""
 
@@ -14856,6 +15386,44 @@ class TencentHunyuan3d31ProResult(TypedDict, total=False):
     cost: NotRequired[float]
     listCost: NotRequired[float]
     outputs: dict[str, object]
+
+class TencentHyImage35Params(TypedDict, total=False):
+    """Inference params for curated model `tencent:hy-image@3.5` (slug: tencent-hy-image-3-5)."""
+
+    model: Literal['tencent:hy-image@3.5']
+    inputs: NotRequired[dict[str, object]]
+    positivePrompt: str
+    width: NotRequired[int]
+    height: NotRequired[int]
+    resolution: NotRequired[Literal['1K', '2K']]
+    settings: NotRequired[dict[str, object]]
+    taskType: Literal['imageInference']
+    taskUUID: NotRequired[str]
+    webhookURL: NotRequired[str]
+    includeCost: NotRequired[bool]
+    contentMarking: NotRequired[str]
+    numberResults: NotRequired[int]
+    uploadEndpoint: NotRequired[str]
+    ttl: NotRequired[int]
+    outputType: NotRequired[Literal['URL', 'base64Data', 'dataURI']]
+    outputFormat: NotRequired[Literal['JPG', 'PNG', 'WEBP']]
+    outputQuality: NotRequired[int]
+    deliveryMethod: NotRequired[str]
+    safety: NotRequired[dict[str, object]]
+    advancedFeatures: NotRequired[dict[str, object]]
+
+class TencentHyImage35Result(TypedDict, total=False):
+    """Inference result for curated model `tencent:hy-image@3.5` (slug: tencent-hy-image-3-5)."""
+
+    taskType: Literal['imageInference']
+    taskUUID: str
+    cost: NotRequired[float]
+    listCost: NotRequired[float]
+    imageUUID: str
+    imageURL: NotRequired[str]
+    imageBase64Data: NotRequired[str]
+    imageDataURI: NotRequired[str]
+    NSFWContent: NotRequired[bool]
 
 class TencentHunyuan3d36Params(TypedDict, total=False):
     """Inference params for curated model `tencent:hunyuan-3d@3.6` (slug: tencent-hunyuan-3d-3-6)."""
@@ -15501,6 +16069,7 @@ class WorldInferenceParams(TypedDict, total=False):
     ttl: NotRequired[int]
     deliveryMethod: NotRequired[str]
     safety: NotRequired[dict[str, object]]
+    contentMarking: NotRequired[str]
 
 class UpscaleParams(TypedDict, total=False):
     """Params for the `upscale` operation."""
@@ -16396,10 +16965,13 @@ ThreeDInferenceModelParams = (
     MicrosoftTrellis2Params
     | Meshy6Params
     | Meshy75Params
+    | TripoP2Params
     | TripoV31Params
     | TripoV35Params
     | MetaSam3dObjectsParams
     | BytedanceSeed3d30Params
+    | Hyper3dSmartLowPolyParams
+    | Hyper3dRodinGen25Params
     | Hyper3dRodinGen2Params
     | TencentHunyuan3d31ProParams
     | TencentHunyuan3d36Params
@@ -16410,10 +16982,15 @@ ThreeDInferenceModelParams = (
 AudioInferenceModelParams = (
     AlibabaQwen3Tts17bCustomvoiceParams
     | AlibabaQwen3Tts17bVoicedesignParams
+    | AlibabaQwenAudio31TtsFlashParams
     | AlibabaQwenAudio31TtsPlusParams
+    | AlibabaQwenAudio31TtsNextParams
     | AlibabaQwen3Tts17bBaseParams
     | FishAudioS21ProParams
     | FishAudioS3ProParams
+    | FishAudioDrama3Params
+    | MicrosoftMaiVoice21FlashParams
+    | MicrosoftMaiVoice21Params
     | InworldTts2Params
     | MireloSfx15Params
     | XaiTtsParams
@@ -16422,6 +16999,8 @@ AudioInferenceModelParams = (
     | HeygenVoice10TurboParams
     | GoogleGemini38FlashTtsParams
     | GoogleLyria3ClipParams
+    | GoogleGemini38FlashLiteTtsParams
+    | GoogleLyria4Params
     | GoogleLyria3ProParams
     | BytedanceSeedAudio15Params
     | BytedanceSeedAudio10Params
@@ -16440,9 +17019,11 @@ AudioInferenceModelParams = (
 CaptionModelParams = (
     AlibabaQwen25Vl7bInstructParams
     | AlibabaQwen25Vl3bInstructParams
+    | AlibabaQwenAudio31AsrFlashFiletransParams
     | MicrosoftMaiTranscribe25Params
     | OpenaiClipVitL14Params
     | MetaLlava16Mistral7bParams
+    | GoogleGeminiTranscribe1Params
     | OpenAgeDetectionParams
     | Qwen25Vl7bAgeDetectorParams
     | VitAgeClassifierParams
@@ -16477,6 +17058,7 @@ ImageInferenceModelParams = (
     | AlibabaQwenImage30Params
     | AlibabaQwenImageEdit2511Params
     | AlibabaQwenImageEditPlusParams
+    | AlibabaQwenImage35Params
     | AlibabaWan25PreviewImageParams
     | AlibabaQwenImageLayeredParams
     | AlibabaQwenImage20ProParams
@@ -16616,6 +17198,7 @@ ImageInferenceModelParams = (
     | HidreamI1FastParams
     | HidreamI1FullParams
     | HidreamI1DevParams
+    | TencentHyImage35Params
 )
 
 # Every curated model's params for `imageMasking`.
@@ -16648,6 +17231,7 @@ RemoveBackgroundModelParams = (
     | RecraftRemoveBackgroundParams
     | BriaRmbgV20Params
     | BriaVideoBackgroundRemovalParams
+    | BriaRmbg30Params
     | BirefnetMassiveTrDis5kTrTesParams
     | BirefnetV1BaseParams
     | BirefnetV1BaseCodParams
@@ -16739,6 +17323,7 @@ VideoInferenceModelParams = (
     | ViduQ3TurboParams
     | Vidu20Params
     | ViduQ1ClassicParams
+    | ViduQ4PreviewParams
     | ViduQ1Params
     | ViduQ2TurboParams
     | AlibabaWan26FlashParams
@@ -16762,8 +17347,10 @@ VideoInferenceModelParams = (
     | TopazlabsChronos2Params
     | TopazlabsApollo8Params
     | TopazlabsChronosFast3Params
+    | TopazlabsHyperionBitDepth3Params
     | TopazlabsApolloFast2Params
     | TopazlabsAion1Params
+    | TopazlabsHyperionHdr3Params
     | PrunaaiPVideoEditParams
     | PrunaaiPVideoParams
     | PrunaaiPVideo2ProLipsyncParams
@@ -16874,6 +17461,9 @@ models: dict[str, ModelEntry] = {
     "alibaba:happyoyster@1.5-adventure": ModelEntry(task_type="worldInference", id="alibaba-happyoyster-1-5-adventure"),
     "alibaba:happywan@0": ModelEntry(task_type="videoInference", id="alibaba-happywan"),
     "alibaba:happywan@prime": ModelEntry(task_type="videoInference", id="alibaba-happywan-prime"),
+    "alibaba:qwen-audio@3.1-asr-flash-filetrans": ModelEntry(task_type="caption", id="alibaba-qwen-audio-3-1-asr-flash-filetrans"),
+    "alibaba:qwen-audio@3.1-tts-flash": ModelEntry(task_type="audioInference", id="alibaba-qwen-audio-3-1-tts-flash"),
+    "alibaba:qwen-audio@3.1-tts-next": ModelEntry(task_type="audioInference", id="alibaba-qwen-audio-3-1-tts-next"),
     "alibaba:qwen-audio@3.1-tts-plus": ModelEntry(task_type="audioInference", id="alibaba-qwen-audio-3-1-tts-plus"),
     "alibaba:qwen-image-edit@2511": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-edit-2511"),
     "alibaba:qwen-image@2.0": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-2-0"),
@@ -16883,6 +17473,7 @@ models: dict[str, ModelEntry] = {
     "alibaba:qwen-image@2512": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-2512"),
     "alibaba:qwen-image@3.0": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-3-0"),
     "alibaba:qwen-image@3.0-pro": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-3-0-pro"),
+    "alibaba:qwen-image@3.5": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-3-5"),
     "alibaba:qwen-image@layered": ModelEntry(task_type="imageInference", id="alibaba-qwen-image-layered"),
     "alibaba:qwen@3-tts-1.7b-base": ModelEntry(task_type="audioInference", id="alibaba-qwen3-tts-1-7b-base"),
     "alibaba:qwen@3-tts-1.7b-customvoice": ModelEntry(task_type="audioInference", id="alibaba-qwen3-tts-1-7b-customvoice"),
@@ -16935,6 +17526,7 @@ models: dict[str, ModelEntry] = {
     "bria:51@1": ModelEntry(task_type="removeBackground", id="bria-video-background-removal"),
     "bria:52@1": ModelEntry(task_type="upscale", id="bria-image-increase-resolution"),
     "bria:60@1": ModelEntry(task_type="videoInference", id="bria-video-eraser"),
+    "bria:rmbg@3.0": ModelEntry(task_type="removeBackground", id="bria-rmbg-3-0"),
     "bytedance:2@1": ModelEntry(task_type="videoInference", id="bytedance-seedance-1-0-pro"),
     "bytedance:2@2": ModelEntry(task_type="videoInference", id="bytedance-seedance-1-0-pro-fast"),
     "bytedance:50@1": ModelEntry(task_type="upscale", id="bytedance-video-upscaler"),
@@ -16968,6 +17560,7 @@ models: dict[str, ModelEntry] = {
     "exactly:photo@grain-film-look": ModelEntry(task_type="imageInference", id="exactly-photo-grain-film-look"),
     "exactly:photo@journey": ModelEntry(task_type="imageInference", id="exactly-photo-journey"),
     "exactly:photo@warm-light": ModelEntry(task_type="imageInference", id="exactly-photo-warm-light"),
+    "fishaudio:drama@3": ModelEntry(task_type="audioInference", id="fish-audio-drama-3"),
     "fishaudio:s2.1@pro": ModelEntry(task_type="audioInference", id="fish-audio-s2-1-pro"),
     "fishaudio:s3@pro": ModelEntry(task_type="audioInference", id="fish-audio-s3-pro"),
     "google:3@2": ModelEntry(task_type="videoInference", id="google-veo-3-1"),
@@ -16976,14 +17569,17 @@ models: dict[str, ModelEntry] = {
     "google:4@2": ModelEntry(task_type="imageInference", id="google-nano-banana-pro"),
     "google:4@3": ModelEntry(task_type="imageInference", id="google-nano-banana-2"),
     "google:gemini-nano-banana@3": ModelEntry(task_type="imageInference", id="google-gemini-nano-banana-3"),
+    "google:gemini-transcribe@1": ModelEntry(task_type="caption", id="google-gemini-transcribe-1"),
     "google:gemini@3-flash": ModelEntry(task_type="textInference", id="google-gemini-3-flash"),
     "google:gemini@3.1-flash-lite": ModelEntry(task_type="textInference", id="google-gemini-3-1-flash-lite"),
     "google:gemini@3.1-pro": ModelEntry(task_type="textInference", id="google-gemini-3-1-pro"),
     "google:gemini@3.5-flash": ModelEntry(task_type="textInference", id="google-gemini-3-5-flash"),
+    "google:gemini@3.8-flash-lite-tts": ModelEntry(task_type="audioInference", id="google-gemini-3-8-flash-lite-tts"),
     "google:gemini@3.8-flash-tts": ModelEntry(task_type="audioInference", id="google-gemini-3-8-flash-tts"),
     "google:gemini@omni-flash-1.2": ModelEntry(task_type="videoInference", id="google-gemini-omni-flash-1-2"),
     "google:lyria@3-clip": ModelEntry(task_type="audioInference", id="google-lyria-3-clip"),
     "google:lyria@3-pro": ModelEntry(task_type="audioInference", id="google-lyria-3-pro"),
+    "google:lyria@4": ModelEntry(task_type="audioInference", id="google-lyria-4"),
     "google:nano-banana@2-lite": ModelEntry(task_type="imageInference", id="google-nano-banana-2-lite"),
     "google:nano-banana@2.1": ModelEntry(task_type="imageInference", id="google-nano-banana-2-1"),
     "google:veo@3.1-lite": ModelEntry(task_type="videoInference", id="google-veo-3-1-lite"),
@@ -16998,6 +17594,8 @@ models: dict[str, ModelEntry] = {
     "heygen:voice@1.0-turbo": ModelEntry(task_type="audioInference", id="heygen-voice-1-0-turbo"),
     "heygen:voice@1.0-turbo-free": ModelEntry(task_type="audioInference", id="heygen-voice-1-0-turbo-free"),
     "hyper3d:rodin@gen-2": ModelEntry(task_type="3dInference", id="hyper3d-rodin-gen-2"),
+    "hyper3d:rodin@gen-2.5": ModelEntry(task_type="3dInference", id="hyper3d-rodin-gen-2-5"),
+    "hyper3d:smart-low-poly@0": ModelEntry(task_type="3dInference", id="hyper3d-smart-low-poly"),
     "ideogram:2@1": ModelEntry(task_type="imageInference", id="ideogram-2a"),
     "ideogram:2@2": ModelEntry(task_type="imageInference", id="ideogram-2a-remix"),
     "ideogram:3@1": ModelEntry(task_type="imageInference", id="ideogram-2-0"),
@@ -17068,6 +17666,8 @@ models: dict[str, ModelEntry] = {
     "meta:muse@video-2": ModelEntry(task_type="videoInference", id="meta-muse-video-2"),
     "meta:sam@3d": ModelEntry(task_type="3dInference", id="meta-sam-3d-objects"),
     "microsoft:mai-transcribe@2.5": ModelEntry(task_type="caption", id="microsoft-mai-transcribe-2-5"),
+    "microsoft:mai-voice@2.1": ModelEntry(task_type="audioInference", id="microsoft-mai-voice-2-1"),
+    "microsoft:mai-voice@2.1-flash": ModelEntry(task_type="audioInference", id="microsoft-mai-voice-2-1-flash"),
     "microsoft:trellis-2@4b": ModelEntry(task_type="3dInference", id="microsoft-trellis-2"),
     "minimax:1@1": ModelEntry(task_type="videoInference", id="minimax-01"),
     "minimax:2@1": ModelEntry(task_type="videoInference", id="minimax-01-director"),
@@ -17253,17 +17853,21 @@ models: dict[str, ModelEntry] = {
     "tencent:hunyuan-3d@3.1-pro": ModelEntry(task_type="3dInference", id="tencent-hunyuan-3d-3-1-pro"),
     "tencent:hunyuan-3d@3.1-rapid": ModelEntry(task_type="3dInference", id="tencent-hunyuan-3d-3-1-rapid"),
     "tencent:hunyuan-3d@3.6": ModelEntry(task_type="3dInference", id="tencent-hunyuan-3d-3-6"),
+    "tencent:hy-image@3.5": ModelEntry(task_type="imageInference", id="tencent-hy-image-3-5"),
     "topazlabs:aion@1": ModelEntry(task_type="videoInference", id="topazlabs-aion-1"),
     "topazlabs:apollo-fast@2": ModelEntry(task_type="videoInference", id="topazlabs-apollo-fast-2"),
     "topazlabs:apollo@8": ModelEntry(task_type="videoInference", id="topazlabs-apollo-8"),
     "topazlabs:chronos-fast@3": ModelEntry(task_type="videoInference", id="topazlabs-chronos-fast-3"),
     "topazlabs:chronos@2": ModelEntry(task_type="videoInference", id="topazlabs-chronos-2"),
     "topazlabs:face-recovery@3": ModelEntry(task_type="upscale", id="topazlabs-face-recovery-3"),
+    "topazlabs:hyperion-bit-depth@3": ModelEntry(task_type="videoInference", id="topazlabs-hyperion-bit-depth-3"),
+    "topazlabs:hyperion-hdr@3": ModelEntry(task_type="videoInference", id="topazlabs-hyperion-hdr-3"),
     "topazlabs:proteus@4": ModelEntry(task_type="upscale", id="topazlabs-proteus-4"),
     "topazlabs:starlight-precise@2.5": ModelEntry(task_type="upscale", id="topazlabs-starlight-precise-2-5"),
     "topazlabs:starlight@2.7": ModelEntry(task_type="upscale", id="topazlabs-starlight-2-7"),
     "topazlabs:wonder@3.5": ModelEntry(task_type="upscale", id="topazlabs-wonder-3-5"),
     "topazlabs:wonder@4": ModelEntry(task_type="upscale", id="topazlabs-wonder-4"),
+    "tripo:p2@0": ModelEntry(task_type="3dInference", id="tripo-p2"),
     "tripo:v3.1@0": ModelEntry(task_type="3dInference", id="tripo-v3-1"),
     "tripo:v3.5@0": ModelEntry(task_type="3dInference", id="tripo-v3-5"),
     "veed:fabric@1.0-hosted": ModelEntry(task_type="videoInference", id="veed-fabric-1-0-hosted"),
@@ -17275,6 +17879,7 @@ models: dict[str, ModelEntry] = {
     "vidu:4@1": ModelEntry(task_type="videoInference", id="vidu-q3"),
     "vidu:4@2": ModelEntry(task_type="videoInference", id="vidu-q3-turbo"),
     "vidu:q1@image": ModelEntry(task_type="imageInference", id="vidu-q1-image"),
+    "vidu:q4@preview": ModelEntry(task_type="videoInference", id="vidu-q4-preview"),
     "xai:grok-imagine@image": ModelEntry(task_type="imageInference", id="xai-grok-imagine-image"),
     "xai:grok-imagine@image-2.0": ModelEntry(task_type="imageInference", id="xai-grok-imagine-image-2-0"),
     "xai:grok-imagine@video": ModelEntry(task_type="videoInference", id="xai-grok-imagine-video"),

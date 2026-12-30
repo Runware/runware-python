@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.7.0
+
+### Added
+
+- Parameter and result types for these models. The SDK runs any Runware model, including ones released after the version you have installed, and looks each one up when you call it.
+  - Bria RMBG 3.0 (`bria:rmbg@3.0`)
+  - Fish Audio Drama 3 (`fishaudio:drama@3`)
+  - Gemini 3.8 Flash-Lite TTS (`google:gemini@3.8-flash-lite-tts`)
+  - Gemini Transcribe 1 (`google:gemini-transcribe@1`)
+  - Hy Image 3.5 (`tencent:hy-image@3.5`)
+  - Lyria 4 (`google:lyria@4`)
+  - MAI-Voice-2.1 (`microsoft:mai-voice@2.1`)
+  - MAI-Voice-2.1-Flash (`microsoft:mai-voice@2.1-flash`)
+  - Qwen-Audio-3.1-ASR-Flash-Filetrans (`alibaba:qwen-audio@3.1-asr-flash-filetrans`)
+  - Qwen-Audio-3.1-TTS-Flash (`alibaba:qwen-audio@3.1-tts-flash`)
+  - Qwen-Audio-3.1-TTS-Next (`alibaba:qwen-audio@3.1-tts-next`)
+  - Qwen-Image-3.5 (`alibaba:qwen-image@3.5`)
+  - Rodin Gen-2.5 (`hyper3d:rodin@gen-2.5`)
+  - Smart Low-Poly (`hyper3d:smart-low-poly@0`)
+  - Topaz Labs Hyperion 3 Bit-Depth (`topazlabs:hyperion-bit-depth@3`)
+  - Topaz Labs Hyperion 3 HDR (`topazlabs:hyperion-hdr@3`)
+  - Tripo P2 (`tripo:p2@0`)
+  - Vidu Q4 Preview (`vidu:q4@preview`)
+- `contentMarking` in the params of HappyOyster 1.5 Adventure (`alibaba:happyoyster@1.5-adventure`).
+
+### Changed
+
+- `duration` of HappyOyster 1.5 Adventure takes any number of seconds from 60 to 600. It took 60, 90 or 120.
+
 ## 2.6.0
 
 ### Added
